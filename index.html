@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Idioms Advent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, a little theatrical — a night-time advent house
+   IDEA: a gilded advent calendar house; each day is a window that opens
+   PICTURE: arched window scenes under a starry sky, falling snow
+   COLOUR and TYPE: deep pine green, antique gold, berry red; Playfair italic + DM Sans
+   LAYOUT: calendar house centred; day page = arch picture + title, then stacked cards */
+:root{color-scheme:dark;--bg:#0b1f18;--bg2:#123a2c;--ink:#f6ecd6;--soft:#cfd8cf;--gold:#e8c27a;--gold2:#b8893a;--red:#b52e2c;--red2:#932321;--card:#14382b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#1c4a38 0%,var(--bg) 55%,#071510 100%) fixed;color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,105vh,0)}}
+@media (prefers-reduced-motion:reduce){#snow i{animation:none;top:auto}}
+main{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo b{width:64px;height:64px;border-radius:50%;background:#050b08;display:grid;place-items:center;font:700 15px/1 "DM Sans";letter-spacing:.02em;text-align:center;border:2px solid var(--gold2);color:var(--gold)}
+.back{border:2px solid var(--gold);background:none;color:var(--gold);padding:12px 24px;border-radius:40px;font-weight:500;text-decoration:none;min-height:44px}
+.back:hover{background:rgba(232,194,122,.12)}
+/* calendar */
+.hero{text-align:center;margin:28px auto 10px;max-width:760px}
+.hero h1{font-style:italic;font-size:clamp(34px,5.5vw,56px);color:var(--ink)}
+.hero p{color:var(--soft);margin:12px auto 0;max-width:560px}
+.house{max-width:720px;margin:34px auto 0;position:relative}
+.roof{display:block;width:100%;height:auto}
+.facade{border:2px solid var(--gold2);border-top:0;margin:0 4%;padding:clamp(16px,4vw,40px) clamp(10px,3vw,34px) clamp(24px,4vw,40px);background:linear-gradient(#0f2e23,#0a2119);box-shadow:inset 0 0 0 8px #0b241b,inset 0 0 0 9px rgba(232,194,122,.35)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,2.6vw,30px)}
+.win{position:relative;aspect-ratio:3/4;border-radius:999px 999px 4px 4px;border:2px solid var(--gold2);background:#0b1f18;display:grid;place-items:center;transition:transform .2s,box-shadow .2s;padding:0}
+.win::before,.win::after{content:"";position:absolute;background:rgba(232,194,122,.45)}
+.win::before{left:50%;top:0;bottom:0;width:1px}
+.win::after{left:0;right:0;top:46%;height:1px}
+.win span{position:relative;z-index:1;width:68%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 clamp(17px,3.2vw,32px)/1 "Playfair Display",serif;color:var(--gold);border:1px solid rgba(232,194,122,.5);background:#0b1f18}
+.win .sill{position:absolute;left:-2px;right:-2px;bottom:-2px;height:10%;border:2px solid var(--gold2);border-radius:0 0 4px 4px}
+.win.open{background:linear-gradient(#d9b15f,#9c7330);border-color:#f0d08b}
+.win.open span{background:#f6ecd6;color:#7a1a1a;border-color:#f6ecd6}
+.win.open:hover{transform:translateY(-3px);box-shadow:0 0 26px rgba(240,208,139,.55)}
+.win.today{box-shadow:0 0 0 3px #f6ecd6,0 0 30px rgba(240,208,139,.8)}
+.win.done::marker{}
+.win .tick{position:absolute;top:8%;right:8%;z-index:2;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;display:grid;place-items:center;font-weight:700}
+.win.star .st{position:absolute;top:-20px;z-index:2;color:var(--gold);font-size:14px}
+.win.open.star .st{color:#fff7e0}
+.win.locked{cursor:not-allowed}
+.win.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.legend{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.foot{text-align:center;margin-top:34px;color:#9fb3a8;font-size:14px}
+.foot button{background:none;border:1px solid rgba(232,194,122,.4);color:var(--gold);border-radius:30px;padding:10px 18px;margin-top:8px;min-height:44px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#f6ecd6;color:#3a1010;padding:12px 22px;border-radius:30px;font-weight:500;transition:transform .3s;z-index:5;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+/* day page */
+.dhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;margin-top:34px}
+.arch{position:relative;max-width:520px;width:100%;justify-self:center}
+.arch .frame{aspect-ratio:5/6;border-radius:999px 999px 0 0;border:5px solid var(--gold);padding:10px;background:#0a2a1e;box-shadow:inset 0 0 0 3px #0a2a1e}
+.arch .inner{width:100%;height:100%;border-radius:999px 999px 0 0;overflow:hidden;border:3px solid var(--gold);position:relative}
+.arch .inner svg{position:absolute;inset:0;width:100%;height:100%}
+.arch .emo{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);font-size:clamp(90px,14vw,170px);line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.arch .ledge{height:14px;margin:0 -12px;background:linear-gradient(#f1d391,#c69a49);border-radius:2px}
+.badge{position:absolute;top:-4%;right:-4%;width:30%;aspect-ratio:5/6;background:var(--red);border:3px solid #f2c9a0;border-radius:6px 6px 50% 50%/6px 6px 40% 40%;transform:rotate(5deg);display:grid;place-content:center;text-align:center;box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.badge small{font:500 clamp(11px,1.4vw,15px)/1 "DM Sans";letter-spacing:.12em;color:#f8e8d4}
+.badge b{font:700 italic clamp(30px,5vw,58px)/1.05 "Playfair Display",serif;color:#fff}
+.dtitle h1{font-style:italic;font-size:clamp(44px,6.8vw,96px);line-height:1.02;text-wrap:balance}
+.dtitle h3{color:var(--gold);font-size:clamp(24px,2.6vw,32px);margin:34px 0 8px}
+.dtitle p{margin:0;font-size:clamp(18px,1.8vw,22px);max-width:30ch}
+.dtitle .also{color:var(--soft);font-size:17px;margin-top:6px}
+.sec{margin-top:56px}
+.sec>h2,.card h2{display:flex;align-items:center;gap:18px;color:var(--gold);font-size:clamp(26px,3vw,36px);margin-bottom:16px}
+.sec>h2::after,.card h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,194,122,.6),transparent)}
+.ex{border-left:3px solid var(--red);padding:6px 0 6px 22px;margin:14px 0;font-style:italic;font-size:clamp(18px,2vw,22px)}
+.sec p{max-width:78ch;font-size:18px}
+.card{margin-top:48px;background:var(--card);border-radius:26px;padding:12px}
+.card>div{border:2px solid var(--gold2);border-radius:18px;padding:clamp(20px,3.5vw,40px)}
+.card.red{background:var(--red)}
+.card.red>div{border-color:#efc58a}
+.card.red h2{color:#fff3df}
+.card .lead{color:#e9e0cc;margin:0 0 20px;font-size:17px}
+.fact{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.fact .ico{font-size:64px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 22px}
+.mode{text-align:left;border:2px solid var(--gold);background:none;border-radius:14px;padding:14px 20px;min-height:44px}
+.mode b{display:block;font-size:20px}
+.mode small{font-size:16px;color:var(--soft)}
+.mode.on{background:var(--gold);color:#2a1406}
+.mode.on small{color:#4a2c10}
+.mode i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;margin-right:10px;vertical-align:-3px}
+.mode.on i{box-shadow:inset 0 0 0 3px var(--gold);background:#2a1406}
+.task{font-size:19px;margin:0}
+/* widgets */
+.item{background:rgba(0,0,0,.16);border-radius:16px;padding:18px 20px;margin-top:14px}
+.item q{display:block;font-style:italic;font-size:clamp(18px,2vw,22px);quotes:none;margin-bottom:12px}
+input[type=range]{width:100%;appearance:none;height:12px;border-radius:10px;background:linear-gradient(90deg,#f2cf6e,#cfc3a0 50%,#5d6b72)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;border-radius:50%;background:#fbf3e2;border:3px solid #e2b866;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fbf3e2;border:3px solid #e2b866}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:.04em;margin-top:8px;color:#f0dcc0}
+.verdict{text-align:center;font:600 clamp(19px,2.2vw,24px) "Playfair Display",serif;color:var(--gold);margin-top:8px}
+.card.red .verdict{color:#f6cf86}
+.coin{display:block;margin:10px auto;width:min(210px,60vw);aspect-ratio:1;border-radius:50%;border:7px solid #e8c27a;background:radial-gradient(circle at 35% 30%,#7d8b93,#3b464d);box-shadow:0 12px 30px rgba(0,0,0,.35);transition:transform .6s}
+.coin.santa{background:radial-gradient(circle at 35% 30%,#e65a52,#8e1d1b)}
+.coin.flip{transform:rotateY(720deg)}
+.coin b{display:block;font:700 26px "Playfair Display",serif}
+.coin small{font-style:italic;font-size:15px}
+.hint{text-align:center;color:#f3dfc4;font-size:15px;margin:6px 0 0}
+.draw{display:grid;gap:16px;justify-items:center}
+.drawcard{width:100%;max-width:560px;min-height:130px;border-radius:18px;background:#f6ecd6;color:#2b160c;display:grid;place-items:center;text-align:center;padding:20px;font:600 clamp(19px,2.2vw,24px)/1.3 "Playfair Display",serif;transition:transform .35s}
+.drawcard.go{transform:rotate(-3deg) scale(1.04)}
+.btn{background:var(--gold);color:#2a1406;border:0;border-radius:30px;padding:12px 26px;font-weight:700;min-height:44px}
+.btn.ghost{background:none;border:2px solid var(--gold);color:var(--gold)}
+.card.red .btn.ghost{border-color:#f6ecd6;color:#f6ecd6}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.fl{min-height:130px;border-radius:16px;border:2px solid var(--gold2);background:#0f2c21;padding:16px;text-align:center;font-size:17px;transition:background .25s}
+.fl b{display:block;font:700 italic 21px "Playfair Display",serif;color:var(--gold)}
+.fl.on{background:#f6ecd6;color:#2b160c;border-color:#f6ecd6}
+.fl small{display:block;margin-top:8px;font-size:13px;opacity:.7}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.opt{border:2px solid rgba(232,194,122,.6);background:none;border-radius:30px;padding:9px 18px;min-height:44px;font-size:16px}
+.card.red .opt{border-color:rgba(246,236,214,.6)}
+.opt.ok{background:#3e8e5a;border-color:#3e8e5a;color:#fff}
+.opt.no{background:#5a1514;border-color:#5a1514;color:#f6d6d0;text-decoration:line-through}
+.why{margin:10px 0 0;color:#e9dfc9;font-size:16px}
+.score{margin-top:18px;font:600 22px "Playfair Display",serif;color:var(--gold);text-align:center}
+.gap input{font:inherit;font-size:17px;width:9ch;background:#f6ecd6;color:#2b160c;border:0;border-bottom:3px solid var(--gold);border-radius:6px 6px 0 0;padding:4px 8px;text-align:center}
+.gap input.ok{background:#cfe9d6;border-color:#3e8e5a}
+.gap input.no{background:#f4d2cd;border-color:var(--red)}
+.timer{text-align:center}
+.timer .t{font:700 clamp(56px,9vw,96px)/1 "Playfair Display",serif;color:var(--gold);margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.phr{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.phr h4{margin:0 0 10px;font-size:14px;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}
+.phr div p{background:rgba(0,0,0,.22);border:1px solid rgba(232,194,122,.22);border-radius:12px;padding:12px 18px;margin:0 0 10px;font-style:italic;font-size:clamp(17px,1.8vw,21px)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:48px;flex-wrap:wrap}
+.nav button[disabled]{opacity:.35;cursor:default}
+@media (max-width:760px){
+ .dhero{grid-template-columns:1fr}
+ .dtitle{text-align:left}
+ .modes,.phr{grid-template-columns:1fr}
+ .fact{grid-template-columns:1fr;gap:6px}
+ .fact .ico{font-size:44px}
+ .win .tick{width:16px;height:16px;font-size:10px}
+}
+.dtitle .also{font-size:17px}
+.arch .inner img{width:100%;height:100%;object-fit:cover;display:block}
+.prog{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;font-size:14px}
+.prog span{display:flex;gap:5px}.prog i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(246,236,214,.6)}.prog i.on{background:#f6cf86;border-color:#f6cf86}
+.pk{position:relative;padding-left:46px}.pk .num{position:absolute;left:18px;top:18px;font:700 18px "Playfair Display",serif;color:#f6cf86}
+.pq{display:block;font-style:normal!important;font-size:18px!important;quotes:none;margin-bottom:10px}
+.blank{display:inline-block;min-width:70px;border-bottom:2px dashed #f6cf86;color:transparent;text-align:center;font-weight:700}
+.blank.good{color:#d8f5df;border-color:#7fd19a}.blank.fix{color:#ffe1a8;border-color:#ffe1a8}
+.why b{color:#fff3df}
+.link{background:none;border:0;color:#f6cf86;text-decoration:underline;font-size:15px;padding:12px 0;min-height:44px}
+.from{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f6cf86;margin-bottom:8px}
+.bub{display:inline-block;background:#fbf3e2;color:#2b160c;border-radius:16px 16px 16px 4px;padding:10px 16px;margin-bottom:12px;font-size:17px}
+.opts.blk{flex-direction:column}.opts.blk .opt{text-align:left;border-radius:12px}
+.phone{background:#0f2219;border-radius:20px;overflow:hidden;border:2px solid rgba(246,236,214,.3)}
+.ph-top{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(246,236,214,.2)}
+.ph-top i{width:36px;height:36px;border-radius:50%;background:#e8c27a;color:#2a1406;display:grid;place-items:center;font-style:normal;font-weight:700}
+.ph-top small{display:block;color:#9fd3b0;font-size:13px}
+.ph-log{min-height:160px;max-height:360px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;background:#fbf3e2;color:#2b160c;padding:10px 14px;border-radius:16px 16px 16px 4px;font-size:16px;align-self:flex-start;animation:pop .25s}
+.msg.me{align-self:flex-end;background:#2f7a52;color:#fff;border-radius:16px 16px 4px 16px}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.ph-opts{padding:12px 16px;border-top:1px solid rgba(246,236,214,.2);display:grid;gap:8px}
+.reply{text-align:left;background:none;border:2px solid rgba(246,236,214,.5);border-radius:12px;padding:10px 14px;min-height:44px;font-size:16px}
+.reply:hover{background:rgba(246,236,214,.08)}.reply.no{border-color:#e07a6e;color:#f4b8af;text-decoration:line-through}
+.done{margin:0;color:#f6cf86;font-weight:700}
+.rlab{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f6cf86;margin:8px 0}
+.rank{list-style:none;counter-reset:r;padding:0;margin:0;display:grid;gap:10px}
+.rank li{counter-increment:r;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.18);border:1px solid rgba(246,236,214,.25);border-radius:14px;padding:10px 14px;font-size:17px}
+.rank li::before{content:counter(r);font:700 18px "Playfair Display",serif;color:#f6cf86;width:18px}
+.rank li>span:first-of-type{flex:1}
+.arr{display:flex;flex-direction:column;gap:4px}.arr button{width:44px;height:28px;border-radius:8px;border:1px solid rgba(246,236,214,.5);background:none;font-size:12px}.arr button:disabled{opacity:.25}
+.rank.locked .arr{visibility:hidden}
+.row.left{justify-content:flex-start;align-items:center;margin-top:16px}
+.btn.dark{background:#0f2a1f;color:#f6ecd6;border:2px solid #e8c27a}
+.result,.decision,.pcard,.news,.rxp,.verd{background:#fbf3e2;color:#2b160c;border-radius:16px;padding:18px 22px;margin-top:18px}
+.result h3,.decision h3,.pcard h3,.news h3,.rxp h3,.verd h3{color:#a8261f;font-size:22px;margin-bottom:6px}
+.result p,.decision p{margin:6px 0}.decision .g{color:#1f6b45}
+.rv h4{margin:0 0 10px;color:#f6cf86;font:600 18px "Playfair Display",serif}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}.pair em{color:#f6cf86}
+.pair .opt{border-radius:12px;text-align:left}.opt.sel,.chip.sel,.nb.sel{background:#f6ecd6;color:#2a1406;border-color:#f6ecd6}
+.deckw{display:grid;justify-items:center;gap:10px}
+.deck{width:min(320px,100%);min-height:160px;border-radius:16px;border:2px solid #e8c27a;background:repeating-linear-gradient(135deg,#1f5a40 0 14px,#184a35 14px 28px);color:#f6cf86;font-weight:700;letter-spacing:.08em;font-size:14px;padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.deck.up{background:#fbf3e2;color:#2b160c;letter-spacing:0;font:600 22px/1.3 "Playfair Display",serif}
+.deck.go{animation:deal .35s}@keyframes deal{from{transform:rotate(-6deg) scale(.92)}}
+.cnt{margin:0;font-size:15px;color:#f3dfc4}
+.wheelw{position:relative;width:min(380px,100%);margin:0 auto}
+.wh{width:100%;height:auto;display:block}
+.spin{transition:transform 3.2s cubic-bezier(.17,.67,.2,1)}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:#0f2a1f;border:3px solid #e8c27a;color:#f6ecd6;font:700 18px "Playfair Display",serif}
+.rt{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center}
+.ice{width:48px}.nums{display:flex;gap:8px;flex-wrap:wrap}
+.nb{width:44px;height:44px;border-radius:10px;border:2px solid rgba(246,236,214,.55);background:none;font-weight:700}
+.nb.big{width:56px;height:56px;border-radius:50%;font-size:20px}
+.dice,.bb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.bb{grid-template-columns:1fr 1fr}
+.dice h4,.bb h4{text-align:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#f6cf86;margin:0 0 8px}
+.die{min-height:96px;border-radius:14px;background:#fbf3e2;color:#2b160c;display:grid;place-items:center;text-align:center;padding:12px;font:600 18px/1.25 "Playfair Display",serif;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tbl{position:relative;width:min(420px,100%);aspect-ratio:1.4;margin:0 auto}
+.board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48%;aspect-ratio:1.5;border-radius:50%;background:radial-gradient(#9a5d34,#6b3d20);border:4px solid #e8c27a;display:grid;place-items:center;text-align:center;font:italic 600 15px "Playfair Display",serif;color:#fbe9c8;padding:10px}
+.guest{position:absolute;background:none;border:0;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%)}
+.guest .face{width:52px;height:52px;border-radius:50%;background:#8fc3b0;display:grid;place-items:center;font-size:30px;color:#2b3a33;border:3px solid transparent;transition:transform .2s}
+.g1 .face{background:#e0b56a}.g2 .face{background:#e88a7d}.g3 .face{background:#a99be0}
+.guest small{font-size:13px;font-weight:700}
+.guest.act .face{border-color:#fff;transform:scale(1.12)}.guest.happy .face{background:#9be0a8}
+.g0{left:50%;top:9%}.g1{left:9%;top:50%}.g2{left:91%;top:50%}.g3{left:50%;top:92%}
+.pcard small,.news small{font-size:11px;letter-spacing:.12em;font-weight:700;color:#8a6a4a}
+.okm{color:#1f6b45;font-weight:700;margin:8px 0 0}
+.sub{margin-top:8px}.sub+.sub{margin-top:34px;border-top:1px solid rgba(246,236,214,.25);padding-top:24px}
+.sub h3{font-size:24px;color:#fff3df;margin-bottom:6px}.sub h4{margin:0 0 6px;font-size:16px;color:#f6cf86}
+.tc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tcard{min-height:110px;border-radius:14px;border:2px solid #e8c27a;background:repeating-linear-gradient(135deg,#1f5a40 0 14px,#184a35 14px 28px);color:#f6cf86;font:700 24px "Playfair Display",serif;padding:10px}
+.tcard.on{background:#fbf3e2;color:#2b160c;font-size:17px;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-block;border:1.5px solid rgba(246,236,214,.6);background:none;border-radius:30px;padding:8px 14px;font-size:15px;font-style:italic;min-height:40px}
+button.chip{font-style:normal}.chip.used{opacity:.35}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pad{background:#fbf6ea;color:#2b160c;border-radius:4px;padding:22px 18px 18px 40px;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.3);background-image:repeating-linear-gradient(transparent 0 33px,#e3d6c2 33px 34px)}
+.pad::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:#e9a6a0}
+.pad h4{font:italic 700 20px "Playfair Display",serif;color:#a8261f;margin:0 0 8px}
+.pad:nth-child(1){transform:rotate(-1deg)}.pad:nth-child(2){transform:rotate(.8deg)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:3px;accent-color:#a8261f;flex:none}
+.ck b{font-weight:500}.ck small{display:block;font-size:13px;color:#6b5546}
+.howb{background:none;border:0;color:#a8261f;font-size:13px;font-weight:700;padding:4px 0}
+.ck em{display:block;font-size:14px;color:#3a5a46;background:#eef6ea;border-radius:6px;padding:6px 8px}
+.trol{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:2px dashed rgba(246,236,214,.5);border-radius:14px;padding:14px;background:rgba(0,0,0,.18)}
+.trol .cart{font-size:34px}.tin{display:flex;flex-wrap:wrap;gap:6px}.tin em{color:#e9d8c2}
+.trol small{grid-column:1/-1;font-size:13px}
+.chip.in{background:#fbf3e2;color:#2b160c;border-color:#fbf3e2}
+.shopw{border-radius:18px;overflow:hidden;background:#5a1515;border:3px solid #e8c27a}
+.awn{background:repeating-linear-gradient(90deg,#b5302d 0 28px,#fbf3e2 28px 56px);height:56px;display:grid;place-items:center;border-bottom:4px solid #e8c27a}
+.awn b{background:#3a0e0e;color:#f6cf86;padding:4px 16px;border-radius:20px;font:italic 700 18px "Playfair Display",serif}
+.sgrid,.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px}
+.si{position:relative;background:rgba(255,255,255,.08);border:2px solid rgba(232,194,122,.35);border-radius:12px;padding:20px 10px 12px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:15px}
+.si .ic{font-size:32px}.si b{font-weight:600}
+.si .price{background:#fbf3e2;color:#2b160c;border-radius:20px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.si .tag{position:absolute;top:-1px;left:50%;transform:translateX(-50%) rotate(-3deg);background:#f6cf86;color:#3a1406;font-size:11px;font-style:normal;font-weight:700;padding:2px 8px;border-radius:0 0 8px 8px;white-space:nowrap}
+.si.sel{background:#f6ecd6;color:#2b160c;border-color:#fff}
+.bag{display:flex;gap:14px;align-items:center;margin-top:16px}.bag>span{font-size:44px}.bag small{display:block;font-size:14px;opacity:.85}
+.tree-top{display:grid;justify-items:center}
+.gifts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:-10px}
+.gift{background:none;border:0;display:grid;justify-items:center;gap:6px;padding:0}
+.box{width:100%;max-width:110px;aspect-ratio:1.4;background:linear-gradient(90deg,transparent 44%,var(--r) 44% 56%,transparent 56%),var(--c);border-radius:4px;position:relative;box-shadow:0 6px 12px rgba(0,0,0,.3);transition:transform .3s}
+.box::before{content:"";position:absolute;left:-4%;right:-4%;top:-14%;height:26%;background:linear-gradient(90deg,transparent 44%,var(--r) 44% 56%,transparent 56%),var(--c);filter:brightness(1.1);border-radius:3px}
+.gift:hover .box{transform:translateY(-4px)}.gift.open .box{opacity:.35}
+.tag2{background:#fbf3e2;color:#2b160c;font-size:12px;padding:3px 8px;border-radius:4px;transform:rotate(-2deg);line-height:1.25}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan{text-align:left;border:2px solid rgba(246,236,214,.5);background:none;border-radius:12px;padding:12px 14px;min-height:56px;font-size:16px}
+.plan small{display:block;font-size:11px;letter-spacing:.12em;font-weight:700;color:#3f6b8a}
+.plan.iced{background:linear-gradient(135deg,#dcefff,#b9dcf3);color:#1d3550;border-color:#e6f4ff}
+.slotw{margin-top:18px;border-top:1px dashed rgba(246,236,214,.5);padding-top:16px}
+.fz{display:grid;gap:8px;margin-bottom:16px}
+.frz{text-align:left;border-radius:10px;border:1.5px solid rgba(246,236,214,.5);background:rgba(220,239,255,.12);padding:10px 14px;min-height:44px}.frz.sel{background:#dcefff;color:#1d3550}
+.slot{width:max-content;margin:0 auto 12px;background:#0f2a1f;border:3px solid #e8c27a;border-radius:16px;padding:10px 18px;text-align:center}
+.slot small{font-size:11px;letter-spacing:.14em;color:#f6cf86;font-weight:700}
+.reels{display:flex;gap:8px;margin-top:6px}.reels span{width:60px;height:60px;border-radius:10px;background:#eaf3fb;display:grid;place-items:center;font-size:32px}
+.surv{display:grid;grid-template-columns:70px 1fr;gap:16px;background:#14233a;border-radius:16px;padding:14px}
+.therm{display:grid;justify-items:center;align-content:start;gap:4px}.therm small{font-size:11px}
+.tube{width:18px;height:200px;border-radius:10px;background:#e6edf5;position:relative;overflow:hidden;border:2px solid #fff}
+.merc{position:absolute;left:0;right:0;bottom:0;height:100%;background:linear-gradient(#e0473e,#b5302d);transition:height .35s}
+.bp small{font-size:11px;letter-spacing:.12em;color:#f6cf86;font-weight:700}
+.slots{display:flex;gap:8px;margin:6px 0 12px}.slotb{width:46px;height:46px;border:2px dashed rgba(246,236,214,.5);border-radius:10px;display:grid;place-items:center;font-size:26px}
+.sitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.sit{display:flex;gap:8px;align-items:center;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(246,236,214,.25);border-radius:10px;padding:8px 10px;font-size:14px;min-height:44px}
+.sit span{font-size:20px}.sit.sel{background:#f6ecd6;color:#2b160c}
+.log{margin-top:12px;font-size:15px}.log p{margin:4px 0}
+.file{background:rgba(0,0,0,.2);border:1px solid rgba(246,236,214,.35);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+.file small{font-size:11px;letter-spacing:.14em;color:#f6cf86;font-weight:700}.file p{margin:6px 0}.file b{color:#f6cf86}
+.step{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-size:17px}.step i{width:26px;height:26px;border-radius:50%;background:#f6cf86;color:#2a1406;font-style:normal;display:grid;place-items:center;font-weight:700}
+.step span{font-size:13px;font-weight:400;opacity:.8}
+.doses{display:grid;gap:8px}
+.dose{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.16);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+.dose select{font:inherit;font-size:16px;border-radius:8px;padding:8px;background:#fbf3e2;color:#2b160c;border:0;min-height:44px}
+.rxh{display:flex;gap:14px;align-items:center;border-bottom:2px solid #a8261f;padding-bottom:10px;margin-bottom:10px}.rxh>b{font-size:44px;color:#a8261f}.rxh small{color:#7a5a46}
+.rxp ol{margin:0;padding-left:22px}.rxp li{margin:4px 0}.sig{text-align:right;font-family:"Playfair Display",serif;font-size:20px}
+.meter{margin-top:14px}.bar{height:22px;border-radius:12px;background:rgba(0,0,0,.25);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9be0a8,#f6cf86,#e0473e);transition:width .4s}
+.qs{margin:12px 0 0;padding-left:22px;font-size:18px}.qs li{margin:6px 0}
+.tomorrow{text-align:center;margin-top:48px}.tomorrow h3{font-style:italic;color:var(--gold);font-size:28px}.tomorrow p{color:var(--soft);margin:4px 0 0;font-size:15px}
+@media (max-width:760px){.pads,.plans{grid-template-columns:1fr}.gifts{grid-template-columns:repeat(3,minmax(0,1fr))}.dice,.tc{grid-template-columns:1fr}.pair{grid-template-columns:1fr}.pair em{text-align:center}.surv{grid-template-columns:46px 1fr}.tube{height:160px}}
+
+.pw{max-width:360px;margin:14px auto 0;background:#0f2a1f;border:1px solid rgba(232,194,122,.4);border-radius:16px;padding:16px;text-align:left}.pw label{display:grid;gap:6px;color:var(--gold);font-weight:500}.pw input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:0;background:#f6ecd6;color:#2b160c;min-height:44px}.pw .row{margin-top:12px}.pw .err{color:#f4a59a;margin:10px 0 0;text-align:center}
+</style></head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+const D=[
+{n:1,t:"the winter blues",mean:"a low, flat mood that many people feel during the cold, dark months",sc:{k:"in",wall:"#f2c9b5",emo:"😔",win:true,tree:true},
+ex:"Every January I get the winter blues and just want to stay under a blanket until spring.",
+nat:"Usually <b>get</b>, <b>have</b> or <b>beat the winter blues</b>. It's informal and light-hearted, not a medical diagnosis. On its own, <b>the blues</b> can mean sadness at any time of year, and <i>How to beat the winter blues</i> is a favourite magazine headline every December.",
+fact:"Blue has been linked with sadness in English for centuries, and blues music takes its name from the very same feeling.",
+cls:"Read the patient file with your partner. Choose three cures for Alex, decide how often Alex should take each one, and add one funny side effect. Then play Dr December: present your prescription to the class, using <i>the winter blues</i> at least twice, and say whether it would work on you too.",
+home:"Read the patient file and write Alex's prescription. Then record a one-minute voice message as Dr December explaining it to Alex. Use <i>the winter blues</i> at least twice.",
+w:[{type:"rx",title:"Dr December's prescription pad",patient:"Alex",file:"Ever since the clocks changed, it's dark by four. Alex hardly leaves the flat, skips football practice and spends the evenings staring at the ceiling. <i>“Everything feels flat,”</i> says Alex. <i>“Wake me up in March.”</i>",
+cures:["a mug of hot chocolate","a lunchtime walk in the snow","a cheesy holiday film","a video call with an old friend","baking gingerbread","an upbeat playlist, very loud","a thick blanket and a new novel","an evening at the ice rink"],
+doses:["once a day","twice a day","every evening","at the weekend","whenever needed"],
+side:["uncontrollable singing","a sudden love of tinsel","long talks with the cat","smelling of cinnamon","laughing at terrible jokes","booking a holiday by accident"]}],
+ph:["Describing the problem",["Alex seems to be…","It sounds like Alex is suffering from…","The main problem is that…"],"Prescribing",["I'd recommend…","Take this … and you'll feel…","This should help because…"]]},
+
+{n:2,t:"frozen stiff",mean:"extremely cold, so cold you can hardly move",sc:{k:"out",sky:["#26306a","#5a5fa8"],emo:"🥶",houses:true,lamp:true},
+ex:"We waited forty minutes for the last bus, and by the time it came we were frozen stiff.",
+nat:"You <b>are</b>, <b>get</b> or <b>feel frozen stiff</b> — it's a friendly exaggeration about people. For things, English prefers <b>frozen solid</b>: <i>The lake is frozen solid</i>, <i>The chicken is still frozen solid</i>. <b>Stiff</b> also strengthens a few other states: <i>bored stiff</i>, <i>scared stiff</i>, <i>worried stiff</i>.",
+fact:"You can be bored stiff or scared stiff, but nobody is ever <i>happy stiff</i> — <i>stiff</i> only makes unpleasant feelings stronger.",
+cls:"Do <b>Stiff or solid?</b> together. Then each of you secretly packs a backpack for the survival challenge. Start the night, compare your results and explain your choices: who ended up frozen stiff, and why?",
+home:"Do <b>Stiff or solid?</b>, then pack your backpack and start the night. Send your teacher a voice message explaining your five choices and how your night went.",
+w:[{type:"pick",title:"Stiff or solid?",intro:"Tap the word that completes each sentence.",gap:true,items:[
+{s:"The lecture was so dull that I was bored ___.",o:["stiff","solid"],a:0,why:"People get bored, scared or frozen <i>stiff</i>."},
+{s:"Don't walk on the pond — it isn't frozen ___ yet.",o:["stiff","solid"],a:1,why:"Things like lakes and food are frozen <i>solid</i>."},
+{s:"After two hours at the outdoor market, my toes were frozen ___.",o:["stiff","solid"],a:0,why:"It's about how you feel, so <i>stiff</i>."},
+{s:"The kids were scared ___ by Grandpa's ghost story.",o:["stiff","solid"],a:0,why:"<i>Scared stiff</i> = extremely frightened."},
+{s:"Leave the pelmeni out for a bit — they're still frozen ___.",o:["stiff","solid"],a:1,why:"Food straight from the freezer is frozen <i>solid</i>."}]},
+{type:"survive",title:"Cold survival challenge",intro:"You're stuck in a snowstorm at 6 p.m. and help won't arrive until sunrise. There are 19 things you could take, but you can only carry five. Pack carefully, then watch the night play out.",
+items:[["🛌","a thick woollen blanket",3],["⛺","a small tent",4],["✨","a foil emergency blanket",3],["🧶","a spare jumper",2],["🧤","a woolly hat and mittens",2],["🛷","a sledge",0],["🍲","a flask of hot soup",2],["☕","a thermos of tea",2],["🍫","a giant bar of chocolate",1],["🥜","a bag of nuts",1],["🔥","a pack of hand warmers",2],["🧦","a pair of dry socks",2],["🕯️","candles and matches",2],["📱","a phone on 3%",0],["🔦","a torch",1],["📯","a whistle",1],["📖","a city guidebook",0],["🧭","a compass",0],["💨","a hairdryer",0]]}],
+ph:["Explaining choices",["I'd definitely take… because…","…would be useless, since…","Without…, I'd be frozen stiff."],"Comparing",["I went for… instead.","That's a fair point, but…","Your kit looks better than mine!"]]},
+
+{n:3,t:"wrap up warm",mean:"put on lots of warm layers of clothes",also:"bundle up",sc:{k:"out",sky:["#2c3f78","#7d8fc8"],emo:"🧣",trees:true,lamp:true},
+ex:"Wrap up warm — we're going skating on the river tonight and it's going to be freezing.",
+nat:"<b>Wrap up warm</b> is very British — the kind of thing grandparents say as you leave the house. <b>Bundle up</b> is more American, and you often <i>bundle a child up</i>. Careful with context: <b>wrap up</b> on its own can also mean <i>finish</i> (<i>Let's wrap up the meeting</i>), and at New Year it can simply mean wrapping presents.",
+fact:"Film crews shout <i>That's a wrap!</i> at the end of shooting — the same <i>wrap up</i> that means finishing something.",
+after:true,cls:"Ask and answer these questions with your partner. Ask at least one follow-up question each time.",
+home:"Choose two questions and answer them in a short voice or text message to your teacher.",
+qs:["Are you the type who always bundles up, or the one who goes out in a thin jacket and regrets it?","Who in your family always tells you to wrap up warm?","What's the coldest place you've ever been to, and were you dressed for it?"],
+w:[{type:"chat",title:"Chat with a nervous friend",intro:"Your friend Mia lives in Dubai and is coming to spend New Year with you. Choose the most natural reply to each message.",who:"Mia",msgs:[
+{m:"Tickets booked!! I land on the 29th. I'm so excited I can't sleep 😄",o:["Yay! I've been counting down the days.","Yay! I've been counting the days since long time.","Great news! I am waiting you impatiently."],a:0},
+{m:"What should I pack? Is my light jacket OK?",o:["A light jacket? You'll be frozen stiff! Bring your warmest coat.","A light jacket? You'll be frozen solid! Bring warmest coat.","Yes, a light jacket is enough for our weather."],a:0},
+{m:"Um… I don't even own gloves 😅",o:["Don't worry, you can borrow mine. Just make sure you wrap up warm.","Don't worry, you can lend mine. Just wrap warm up.","No problem, gloves are not necessary."],a:0},
+{m:"Will we actually go outside, or stay in all the time?",o:["We'll brave the cold for the fireworks, I promise!","We'll brave with the cold for the fireworks.","We will be outside always, no problem."],a:0},
+{m:"OK, I'll bundle up like a cabbage 🥬",o:["Ha! Layers are the secret. See you soon!","Ha! Layers are secret. See you soon!","Cabbages don't wear clothes."],a:0}]}],
+ph:["Giving advice",["Make sure you…","Don't forget to…","You'll definitely need…"],"Reassuring",["Don't worry, …","You'll be fine as long as…","Trust me, …"]]},
+
+{n:4,t:"brave the cold",mean:"go out even though it's cold or the conditions are unpleasant",sc:{k:"out",sky:["#3c3a7a","#a87fa8"],emo:"☕",houses:true,lamp:true},
+ex:"I braved the cold for the Christmas market, and the hot chocolate made it totally worth it.",
+nat:"It's often said with a touch of humour or pride. It's very flexible: <b>brave the crowds</b>, <b>brave the shops on 31 December</b>, <b>brave the January sales</b>, <b>brave the elements</b> (go out in bad weather).",
+fact:"Every 19 January, thousands of people in Russia brave the cold by dipping into ice holes for Epiphany (<i>Kreshchenie</i>).",
+after:true,cls:"Compare your rankings with your partner. Defend your top choice and try to persuade your partner to move one challenge higher up their list.",
+home:"Pretend your bottom choice is your favourite winter activity and sell it to your teacher in a short voice or text message.",
+w:[{type:"rank",title:"Would you brave it?",intro:"Put the five challenges in order, from the one you'd happily brave at the top to the one you'd never brave at the bottom. Use the arrows.",top:"Happy to brave it",bot:"Never in a million years",items:["Getting up in the dark for an 8 a.m. lesson","Scraping ice off the car windows at 7 a.m.","Queueing outside for a New Year concert","An Epiphany dip in an ice hole","Walking home from the shop in a blizzard"]}],
+ph:["Ranking",["For me, the easiest one is…","…is definitely worse than…","I'd never… in a million years."],"Persuading",["Come on, it's not that bad!","Think how proud you'll feel.","You'll regret it if you don't."]]},
+
+{n:5,t:"hole up",mean:"stay inside somewhere for a while, hidden away from the world",sc:{k:"in",wall:"#f6d9cc",emo:"🛌",win:false,tree:false},
+ex:"Between the holidays we just holed up at home with leftovers and a pile of films.",
+nat:"Informal, and it usually comes with a place: <b>hole up at my gran's</b>, <b>in a cabin</b>, <b>in the library</b>. You'll also see <b>be holed up</b>. In the news it often describes people hiding: <i>The suspects were holed up in a warehouse</i> — so context matters.",
+fact:"The phrasal verb started with animals: a bear or a fox <i>holes up</i> in its den or burrow to wait out the winter.",
+cls:"Take turns: read a dilemma aloud, choose, and explain your choice using <i>hole up</i>. Then invent a new dilemma together and ask another pair.",
+home:"Decide on the dilemmas below, then invent one of your own to ask the class in the next lesson.",
+w:[{type:"rather",title:"Would you rather?",intro:"Tap the option you'd choose in each dilemma.",lead:"Would you rather hole up…",items:[
+["in a lighthouse during a storm","in a ski hotel full of strangers"],
+["for three days with only board games","for three days with only one TV series"],
+["with your favourite person but no heating","alone with heating and endless snacks"]]}],
+ph:["Choosing",["I'd much rather…","If I had to choose, I'd go for…","Neither, to be honest, but…"],"Explaining",["The thing is, …","At least I'd be able to…","I couldn't stand…"]]},
+
+{n:6,t:"snowed under",mean:"have so much work that you can hardly cope",sc:{k:"in",wall:"#f5dcc0",emo:"💻",win:false,tree:true},
+ex:"I'd love to come to your party, but I'm completely snowed under with deadlines this week.",
+nat:"Usually <b>be snowed under (with something)</b>, often with <i>completely</i> or <i>absolutely</i>. It's common at work and at school, and it's a classic polite excuse for saying no.",
+fact:"A house in the far north can literally be snowed under — buried so deep you can't open the door. The work meaning grew from that picture.",
+cls:"Do <b>Excuses, excuses</b> together. Then role-play: one of you invites, the other turns down the invitation using <i>snowed under</i> or another phrase from today. Swap three times.",
+home:"Turn down the three invitations below. Then send your teacher a short text declining an invitation of your own, using <i>snowed under</i> and one more way of saying you're busy.",
+w:[{type:"pick",title:"Excuses, excuses",intro:"Decline each invitation politely. Choose the most natural reply. Along the way you'll meet a few more ways of saying <i>snowed under</i>.",block:true,items:[
+{who:"Your classmates",m:"We're going ice skating on Friday — you in?",o:["I'd love to, but I'm completely snowed under with revision this week.","I'd love to, but I'm completely snowed with revision this week.","No. I have too many homeworks."],a:0,why:"<i>Snowed under with</i> + noun. <i>Homework</i> is uncountable."},
+{who:"Your neighbour",m:"Fancy popping round for mulled juice on Saturday?",o:["Sounds lovely, but I've got a lot on my plate right now. Can I take a rain check?","Sounds lovely, but I've got a lot on my dish right now. Can I take a snow check?","Sounds lovely, but I am very occupied now."],a:0,why:"<i>A lot on my plate</i> = lots to do. <i>Take a rain check</i> = accept another time."},
+{who:"Your cousin",m:"We've booked a karaoke room for the 30th. You're coming, aren't you?",o:["I wish I could, but I'm up to my eyes in work until the 31st.","I wish I can, but I'm up to my ears of work until the 31st.","I wish I could, but I'm up to my eyes in the work until 31st."],a:0,why:"<i>Up to my eyes in</i> something = extremely busy with it."}]}],
+ph:["Explaining",["I'm up to my eyes in…","I've got a lot on my plate.","I'm swamped at the moment."],"Declining politely",["I'd love to, but…","Can I take a rain check?","Maybe another time?"]]},
+
+{n:7,t:"be run off one's feet",mean:"be extremely busy and constantly on the move",sc:{k:"in",wall:"#f4d6bd",emo:"🏃",win:true,tree:false},
+ex:"The waiters at our local café are always run off their feet in the week before New Year.",
+nat:"Mainly British, and usually <b>be run off my / your / her feet</b>. Compare it with yesterday's expression: <b>snowed under</b> is about workload and paperwork, while <b>run off your feet</b> is about physically rushing around — typical of cafés, shops, couriers and parents.",
+fact:"Dictionaries write <i>one's feet</i>, but in real life nobody says it: it's always <i>my</i>, <i>your</i>, <i>his</i>, <i>their</i> feet.",
+cls:"Do the quiz. Then draw a Job card and describe a busy December day in that job without naming it, using <i>run off my feet</i> at least once. Your partner guesses the job.",
+home:"Do the quiz. Then draw a Job card and write about a busy December day in that job, using both <i>run off my feet</i> and <i>snowed under</i>.",
+w:[{type:"pick",title:"Snowed under or run off their feet?",intro:"Tap the expression that fits each sentence better.",gap:true,items:[
+{s:"Our maths teacher has 120 tests to check, so she's completely ___ at the moment.",o:["snowed under","run off her feet"],a:0,why:"Lots of paperwork → snowed under."},
+{s:"Grandma is cooking for fifteen people on the 31st, so she'll be ___ all day.",o:["snowed under","run off her feet"],a:1,why:"Rushing around the kitchen → run off her feet."},
+{s:"In the last week of December, couriers are ___.",o:["snowed under","run off their feet"],a:1,why:"Physically on the move all day."},
+{s:"My dad's a lawyer, and he's ___ with contracts until the holidays.",o:["snowed under","run off his feet"],a:0,why:"<i>Snowed under with</i> + work to do."},
+{s:"The nurses on the children's ward were ___ all night.",o:["snowed under","run off their feet"],a:1,why:"Running from patient to patient."}]},
+{type:"deck",title:"Job cards",intro:"Draw a card. Who are you today?",items:["Santa's elf","Shop assistant in a toy shop","Ski instructor","Delivery driver","Kindergarten teacher","Barista","Ded Moroz for hire","Hospital doctor","Event organiser","Taxi driver on 31 December"]}],
+ph:["Describing a busy day",["I didn't have a minute to myself.","It was non-stop from… till…","I barely had time to…"],"Guessing",["Are you by any chance a…?","I bet you're a…","That sounds like a…"]]},
+
+{n:8,t:"put something on ice",mean:"postpone a plan or stop working on it for a while",sc:{k:"in",wall:"#f3dccd",emo:"🧊",win:true,tree:true},
+ex:"We've put our ski trip on ice until February, because everyone's far too busy in December.",
+nat:"You put plans, projects, trips and even relationships <b>on ice</b>, and they can also <b>be on ice</b>. It's common in news and business English. It's close to <b>put on hold</b>, but <i>on ice</i> sounds more frozen, with no clear restart date.",
+fact:"Before fridges, food was literally kept on ice to stay fresh for later — so a plan on ice is saved, not thrown away.",
+cls:"Agree with your partner which three plans to put on ice. Then pull the lever for each frozen plan and turn the three emoji into a believable excuse. The best excuse wins!",
+home:"Choose the three plans you'd put on ice and pull the lever to get an emoji excuse for each one. Then send your teacher a short voice or text message explaining why these plans really have to wait.",
+w:[{type:"freeze",title:"Six plans, time for three",intro:"There's only time and money for three of these plans over the winter break. Tap three to put them on ice. Tap again to defrost one.",plans:["Learning to snowboard","Visiting cousins in another city","Repainting your bedroom","Hosting a New Year party","A weekend hike in the forest","Building a giant snow fortress"],emo:["🐶","🤧","💸","🌨️","🚗","📚","👵","🎮","⏰","🦷","📦","🐈","🔧","✈️","🎂","🧦"]}],
+ph:["Postponing",["Let's put… on ice until…","I think we should hold off on…","…will have to wait, because…"],"Making excuses",["The thing is, …","Unfortunately, …","It's just not the right time to…"]]},
+
+{n:9,t:"get cold feet",mean:"suddenly feel too nervous to do something you had planned",sc:{k:"in",wall:"#5a2a2c",dark:true,emo:"🎤",win:false,tree:false},
+ex:"I signed up for the karaoke contest, but got cold feet the moment I saw the crowd.",
+nat:"You <b>get</b> or <b>have cold feet (about something)</b>. It's informal and a classic for weddings, but it works for any big step. You'll also hear <b>a (bad) case of cold feet</b>, which talks about nerves as if they were an illness: <i>The night before his speech, he had a bad case of cold feet.</i>",
+fact:"Nobody knows for sure where it comes from. One popular theory points to soldiers whose frozen feet kept them from marching into battle.",
+cls:"Spin the wheel to find out who's getting cold feet. One of you plays that person and explains your doubts; the other gives a pep talk using the useful phrases. Spin again and swap.",
+home:"Spin the wheel to find out who's getting cold feet, then record a 30-second pep talk for them and send it to your teacher. Be ready to tell your own cold-feet story in the next lesson.",
+w:[{type:"wheel",title:"Who's getting cold feet?",intro:"Spin the wheel to find out.",items:["Your best friend before a job interview","A groom before his wedding speech","A classmate before a big presentation","A singer before her first concert","Your dad before his first ski lesson","A student before a skydive","Your cousin before moving abroad","A teacher before an open lesson"]}],
+ph:["Having doubts",["I'm having second thoughts about…","I'm not sure I'm up to it.","What if it all goes wrong?","I don't think I can go through with it."],"Encouraging someone",["You've got this!","What's the worst that could happen?","You'll kick yourself if you back out now.","Just take it one step at a time."]]},
+
+{n:10,t:"skate on thin ice",mean:"do or say something risky that could get you into trouble",sc:{k:"out",sky:["#4a3d78","#b48cae"],emo:"⛸️",houses:true,lamp:true,ice:true},
+ex:"You're skating on thin ice reading your brother's New Year wish list — he'll go mad if he finds out.",
+nat:"It's usually continuous: <b>be skating on thin ice</b>, and it's often a warning from a parent, teacher or boss. The short version <b>be on thin ice</b> means the same: <i>You're on thin ice, young man!</i>",
+fact:"The image is a frozen lake in early winter: the ice looks solid, but one more step and — splash.",
+cls:"Rate each festive behaviour on your own, then compare with your partner. For the one you disagree about most, one of you warns <i>You're skating on thin ice!</i> and the other defends it.",
+home:"Rate each festive behaviour on the Thin Ice Meter, then send your teacher a short voice or text message explaining your highest and lowest scores, using <i>skating on thin ice</i> at least once.",
+w:[{type:"rate",title:"The Thin Ice Meter",intro:"How risky is each behaviour? Tap a score from 1 (totally safe) to 5 (seriously thin ice).",items:["Telling Grandma her famous salad is too salty","Reading your sister's diary for present ideas","Borrowing Mum's new scarf without asking","Posting a sleepy photo of Dad online","Arriving two hours late to the New Year table","Eating the last piece of cake without asking"]}],
+ph:["Warning",["I'd think twice about…","If I were you, I wouldn't…","You're asking for trouble."],"Defending yourself",["It's no big deal!","Nobody will even notice.","I'll get away with it, trust me."]]},
+
+{n:11,t:"give someone the cold shoulder",mean:"deliberately ignore someone or be unfriendly to them",sc:{k:"out",sky:["#e9d6d2","#f3e4df"],light:true,emo:"🙅",trees:true},
+ex:"After I forgot her birthday, my sister gave me the cold shoulder for a whole week.",
+nat:"You <b>give someone the cold shoulder</b> or <b>get the cold shoulder</b>. It's informal and used about people, pets and even organisations: <i>Voters gave the plan the cold shoulder</i>, meaning they showed no interest in it.",
+fact:"A popular story says hosts served unwanted guests a cold shoulder of meat instead of a hot dinner. Language experts doubt it: most likely it's just turning your shoulder away from someone.",
+cls:"Roll the story dice and build a cold-shoulder story together, taking turns sentence by sentence. Each of you draws at least two story cards and works those phrases in. Finish with a surprising ending!",
+home:"Roll the story dice, then record yourself telling the whole story with a surprising ending and send it to your teacher. Draw at least two story cards and work those phrases into your story.",
+w:[{type:"dice",title:"Story dice",intro:"Roll the dice, then turn what you get into your own story.",cols:[["Who",["your best friend","the neighbour's cat","a new classmate","your grandma","the head teacher","your cousin"]],["Why",["you forgot their birthday","you won the last ticket","you laughed at their singing","you told their secret","you ate their dessert","you didn't like their post"]],["Twist",["it was all a mistake","they were planning a surprise","you were never even there","they're moving away","the dog did it","it all comes out at the New Year party"]]]},
+{type:"deck",title:"Story cards",intro:"Draw a card mid-story and work the phrase in straight away.",items:["give someone the cold shoulder","get the cold shoulder","to make matters worse","out of the blue","it turned out that…","to cut a long story short","we got off on the wrong foot","clear the air","in the end","I couldn't believe my eyes"]}],
+ph:["Telling a story",["It all started when…","Out of the blue, …","To make matters worse, …"],"Ending",["In the end, …","It turned out that…","From then on, …"]]},
+
+{n:12,t:"leave someone out in the cold",mean:"exclude someone from a group, a plan or a benefit",sc:{k:"out",sky:["#5b4a8a","#b18fc0"],emo:"🚪",trees:true,lamp:true,bigtree:true},
+ex:"The new rules give a discount to full-time students, but part-timers have been left out in the cold.",
+nat:"It's often passive: <b>be</b> or <b>feel left out in the cold</b>. It's stronger and more dramatic than simply <i>left out</i>. In the news it often describes groups: <i>Small shops have been left out in the cold by the new rules.</i>",
+fact:"The opposite is <i>come in from the cold</i> — be accepted again. John le Carré used it in the title of his famous spy novel <i>The Spy Who Came in from the Cold</i>.",
+cls:"You're organising a class New Year party, and four guests might end up left out in the cold. Tap each guest to see their problem. Draw a phrase card and use it to suggest a solution; when you both agree, mark the guest as sorted. Finally, present your best idea to the class, using <i>left out in the cold</i> at least twice.",
+home:"Tap each guest to see their problem and write a solution for each, using a phrase card each time. Then send your teacher your best idea, using <i>left out in the cold</i> at least twice.",
+w:[{type:"table",title:"The table plan",intro:"Everyone's invited — but not everyone's happy. Tap a guest to see their problem.",center:"Class New Year party",guests:[["Lena","Lena can't afford the ticket","The party costs 3,000 roubles, and she's saving every kopeck for a trip in March."],["Arthur","Arthur only moved here in October","He doesn't know anyone except you, and the plan is to split into teams of best friends."],["Sofia","Sofia uses a wheelchair","The party is in a café on the third floor, and the building has no lift."],["Max","Max works evening shifts","The party starts at 7 p.m. — exactly when he's at work in the supermarket."]]},
+{type:"deck",title:"Phrase cards",intro:"Draw a card and use the phrase in your next suggestion.",items:["What if we…?","How about…?","We could always…","Why don't we…?","It might be a good idea to…","That way, nobody's left out in the cold.","I'm not sure that would work, because…","Fair point, but…","Let's go with…","Another option would be to…","As long as…","Make sure…"]}],
+ph:["Suggesting",["What if we…?","We could always…","That way, nobody's left out."],"Agreeing",["That could work!","Let's go with that.","Fair point, but…"]]},
+
+{n:13,t:"a Scrooge / bah humbug",mean:"a <i>Scrooge</i> is a mean person who hates spending money, especially at Christmas. <i>Bah, humbug!</i> is what you say to dismiss festive cheer as nonsense.",sc:{k:"out",sky:["#e8cfcf","#f2e0dc"],light:true,emo:"🪙",houses:true,lamp:true},
+ex:"My uncle is a real Scrooge — he gave everyone a single biscuit as a present.",ex2:"“Bah, humbug!” grumbled Dad as the neighbours switched on their singing reindeer.",
+nat:"<b>Scrooge</b> works as an ordinary noun (<i>a real Scrooge</i>). There's also the informal adjective <b>Scroogey</b>: <i>Stop being so Scroogey about the presents.</i> <b>Bah humbug</b> is often used jokingly about yourself: <i>I'm feeling a bit bah humbug this year</i> — I'm just not in the mood.",
+fact:"Ebenezer Scrooge is the hero of Charles Dickens's <i>A Christmas Carol</i> (1843). In Dickens's day a <i>humbug</i> was nonsense or a trick; in Britain today it's also a striped mint sweet.",
+cls:"Drag the Scrooge-o-meter for each statement and compare with your partner. Then pick one statement and flip the coin to find out which side you argue for — it may not be your real opinion! Debate it, including at least one <i>Bah, humbug!</i>, then flip again and swap sides.",
+home:"Drag the Scrooge-o-meter for each statement. Then pick one, flip the coin and write a short paragraph arguing for that side — even if you disagree! Include <i>Bah, humbug!</i> or <i>Scrooge</i> at least once.",
+w:[{type:"slider",title:"The Scrooge-o-meter",intro:"How much do you agree? The more you agree, the bigger the Scrooge!",left:"Totally disagree",right:"Totally agree",items:["New Year presents are mostly a waste of money.","Shops start the holiday season far too early.","All holiday films are basically the same."],v:["Pure festive joy!","More Santa than Scrooge.","You're sitting on the fence.","A little bit Scroogey…","Bah, humbug! Total Scrooge."]},
+{type:"coin",title:"Scrooge or Santa?",intro:"Flip the coin to find out which side you argue for.",a:["Scrooge","Bah, humbug!"],b:["Santa","Ho, ho, ho!"]}],
+ph:["Making your case",["The way I see it, …","Let's face it, …","If you ask me, …"],"Hitting back",["I see your point, but…","That's all very well, but…","Come off it!"]]},
+
+{n:14,t:"get into the festive spirit",mean:"start feeling cheerful and excited about the holidays",sc:{k:"in",wall:"#f1d3bf",emo:"🎄",win:true,tree:true},
+ex:"Nothing gets me into the festive spirit like the smell of tangerines and a pine tree.",
+nat:"<b>Get into</b> or <b>be in the festive spirit</b>. You'll also hear <i>Christmas spirit</i> and, in American English, <i>holiday spirit</i>. Its opposite? Feeling a bit <i>bah humbug</i>.",
+fact:"The closest Russian match is <i>новогоднее настроение</i> — and just like in English, people ask each other every December whether it has arrived yet.",
+cls:"Play two truths and a lie. The storyteller draws three topic cards and tells three short stories about what gets them into the festive spirit — two true, one invented. The listener reacts, drags the suspicion meter for each story and guesses the lie. Then swap.",
+home:"Draw three topic cards and prepare your two truths and a lie about what gets you or your family into the festive spirit, ready to tell in the next lesson for the class to guess.",
+w:[{type:"truths",title:"Two truths and a lie",cards:["a food that gets you in the mood","a family tradition","your best present ever","a funny New Year memory","a holiday song you can't stand","something you always do on 31 December","a New Year film you love","a decoration with a story","the earliest you've ever put up a tree","a holiday disaster"],react:["Did that really happen?","Hang on, when was that?","That rings true.","Sounds a bit far-fetched…","I'm not buying it!","You nearly fooled me!"]}],
+ph:["Talking about traditions",["Every year, without fail, we…","It wouldn't be New Year without…","What really gets me in the mood is…"],"Reacting",["No way!","That's so you!","Now that I don't believe!"]]},
+
+{n:15,t:"deck the halls / deck out",mean:"decorate a place lavishly for a celebration",sc:{k:"in",wall:"#f2d7c4",emo:"🎀",win:false,tree:true,fire:true},
+ex:"By 20 December the whole school was decked out in tinsel and paper snowflakes.",
+nat:"<b>Deck out</b> a place <b>in / with</b> something. People can be decked out too: <i>decked out in their best clothes</i>. <b>Deck the halls</b> is mostly used jokingly or in headlines, because everyone knows it from the carol.",
+fact:"<i>Deck the Hall(s)</i> is a traditional carol with a Welsh tune — the famous “fa-la-la-la-la” goes back centuries.",
+cls:"Shuffle for a brief and a budget, then tick the decorations and verbs you'd use. As a team of professional festive decorators, pitch to your partner (or the class) how you'd deck out the space on that budget. Your audience decides: hired or fired?",
+home:"Shuffle for a brief and a budget, then tick the decorations and verbs you want to use. As a professional festive decorator, record or write a short pitch for how you'd deck out the space on that budget, using everything you've ticked, and send it to your teacher.",
+w:[{type:"brief",title:"Your brief and budget",intro:"Shuffle to get a random brief and budget.",a:["The brief",["a school canteen","a tiny studio flat","a dentist's waiting room","a bus stop","a cat café","a library reading room","a garage","a hospital corridor"]],b:["The budget",["500 roubles","5,000 roubles","50,000 roubles","no limit at all","only things you already have at home"]]},
+{type:"check",title:"Your decorating list",intro:"Tick the decorations and verbs you want to use in your pitch.",green:true,lists:[["Things to decorate with",[["a New Year tree"],["fairy lights"],["tinsel"],["baubles"],["a garland"],["a wreath"],["paper snowflakes"],["pine cones"],["tealights","small flat candles in a little metal cup"],["a tree topper"],["fake snow"],["glitter"],["bunting","a line of small flags"],["a centrepiece","a decoration in the middle of a table"]]],["Verbs for decorating",[["string up","hang things in a line, high up","We strung fairy lights up across the ceiling."],["hang","fix something at the top so the rest falls freely","Hang the baubles on the lower branches."],["drape","lay something loosely so it falls in soft folds","She draped tinsel over the mirror."],["trim (the tree)","decorate a tree","We always trim the tree on 30 December."],["scatter","spread things loosely over an area","Scatter pine cones along the table."],["sprinkle","drop tiny bits lightly over a surface","Sprinkle a little glitter on the cards."],["spruce up","make a place look neater and more attractive","A few candles will spruce up the hall."],["brighten up","make something more cheerful and colourful","Bunting really brightens up the canteen."],["put up / take down","put decorations in place / remove them","We take the tree down after 13 January."],["tone down","make something less bright or extreme","Maybe tone down the flashing lights?"],["go overboard (with)","use far too much of something","Don't go overboard with the glitter!"]]]]}],
+ph:["Pitching your idea",["Picture this: …","The first thing you'll see is…","We'll finish it off with…"],"Judging",["I love the idea of…","I'm not sure about…","You're hired!"]]},
+
+{n:16,t:"go all out",mean:"make a huge effort, or spend a lot, to do something as well as possible",sc:{k:"out",sky:["#1d2552","#3d4a8a"],emo:"🏡",houses:true,trees:true,lights:true},
+ex:"Our neighbours go all out every year — this time there's a life-size reindeer on the roof.",
+nat:"You <b>go all out (for something)</b>, often with <i>really</i>: <i>They really went all out for the New Year party.</i> It can sound admiring or slightly ironic. Similar: <b>pull out all the stops</b> (make every possible effort) and the British <b>push the boat out</b> (spend a lot to celebrate).",
+fact:"<i>Pull out all the stops</i> comes from the church organ: pulling out every stop makes it play at full power.",
+cls:"Do the quiz. Then tell your partner about a tradition in your family or country where people really go all out. Your partner decides how “all out” it is, from 1 to 10.",
+home:"Do the quiz. Then write about a tradition in your family or city where people really go all out, and send it to your teacher.",
+w:[{type:"pick",title:"Who goes all out?",intro:"These are festive traditions where people go all out. Four are true and two are invented. Can you spot them?",tf:true,items:[
+{s:"In Iceland, children are visited by 13 mischievous Yule Lads, one each night before Christmas.",o:["True","False"],a:0,why:"True — each Yule Lad has his own trick, like stealing sausages or slamming doors."},
+{s:"In Catalonia, families “feed” a smiling wooden log for weeks, then hit it with sticks so it “poops” sweets.",o:["True","False"],a:0,why:"True — it's called the Caga Tió."},
+{s:"In Finland, it's illegal to put up a tree before 15 December.",o:["True","False"],a:1,why:"Invented — Finns decorate whenever they like."},
+{s:"In Ukraine, many people hang decorations shaped like spiders' webs on their trees.",o:["True","False"],a:0,why:"True — they come from a folk tale about a spider decorating a poor family's tree."},
+{s:"In Austria, every family must by law bake at least seven kinds of biscuits.",o:["True","False"],a:1,why:"Invented — though many Austrian families do bake lots of kinds!"},
+{s:"In Norway, some people hide their brooms on Christmas Eve so that witches can't steal them.",o:["True","False"],a:0,why:"True — an old folk belief that's still kept as a fun tradition."}]}],
+ph:["Describing a tradition",["Every year, people…","They really go all out with…","It's a huge deal in…"],"Rating",["That's a solid 10!","Impressive, but I'd say…","Not exactly all out, is it?"]]},
+
+{n:17,t:"stock up (on)",mean:"buy a large amount of something so you have enough for later",sc:{k:"in",wall:"#3d3f6e",dark:true,emo:"🛒",win:true,tree:true,shop:true},
+ex:"Mum stocks up on tangerines and mayonnaise in mid-December, before the shops go crazy.",
+nat:"You <b>stock up on</b> things (<i>stock up on snacks</i>) or <b>stock up for</b> an event or period (<i>stock up for the holidays</i>). Compare it with <b>stockpile</b> (collect huge amounts, often before an emergency) and <b>panic-buy</b> (buy in a hurry because you're afraid there'll be shortages).",
+fact:"Before New Year in Russia, shoppers famously stock up on peas, mayonnaise and tangerines — everything for a classic holiday table.",
+cls:"Fill your trolley with five or six things you'd stock up on for your perfect winter holidays. Read your list to your partner with no explanations. Your partner plays detective: they draw clue cards and use the phrases to work out what kind of holidays you're planning, where and with whom. Then tell them how close they got, and swap.",
+home:"Fill your trolley, then write a short paragraph as a detective: what kind of holidays would someone with this trolley be planning? Use at least three clue-card phrases and <i>stock up on</i>.",
+w:[{type:"trolley",title:"Your mystery trolley",intro:"Tap items to put them in the trolley (up to six). Tap an item in the trolley to take it out.",max:6,items:["crisps and nibbles","a tin of biscuits","tangerines","hot chocolate","marshmallows","wrapping paper","batteries","board games","a jigsaw puzzle","candles","firewood","frozen pelmeni","sun cream","ski wax","dog treats","a huge chicken","sparklers","a phone charger","a sleeping bag","flip-flops","pickled cucumbers"]},
+{type:"deck",title:"Detective's clue cards",intro:"Detective: draw a card and use the phrase in your next guess.",items:["I bet you're going to…","That makes me think you'll be…","So you must be planning to…","My guess is that you're spending the holidays…","There's no way you're…","That's a clue that…","You must be going with…","Unless I'm mistaken, …"]}],
+ph:["Detecting",["I bet you're going to…","That's a clue that…","Unless I'm mistaken, …"],"Revealing",["You're spot on!","Close, but not quite.","Not even close!"]]},
+
+{n:18,t:"splash out (on)",mean:"spend a lot of money on something special, more than you usually would",also:"splurge",sc:{k:"out",sky:["#3f4478","#7a7fb0"],emo:"🛍️",houses:true,lamp:true,shop:true},
+ex:"We don't usually spend much, but this year we splashed out on a New Year dinner at a real restaurant.",
+nat:"Mainly British, and usually <b>splash out on something</b>. It suggests a treat and sounds positive. The American equivalent is <b>splurge (on)</b>, which can also be a noun: <i>a holiday splurge</i>.",
+fact:"Don't mix it up with Day 17: you <i>stock up</i> on lots of ordinary things, but you <i>splash out</i> on one special thing.",
+cls:"Each of you chooses one thing in the shop window you'd love to splash out on. Your partner is the Family Budget Committee: persuade them to say yes, using the useful phrases. Then swap roles.",
+home:"Choose one thing in the shop window that you'd love to splash out on and send your teacher a voice message persuading the Family Budget Committee to say yes. The useful phrases below will help you.",
+w:[{type:"shop",title:"The Winter Market",intro:"Tap an item to put it in your bag. Tap it again to put it back.",items:[["🎄","A giant real tree",9000,"a bit steep"],["👗","A New Year's Eve outfit",12000,""],["🎧","Wireless headphones",15000,"last one!"],["🍽️","Dinner at a fancy restaurant",8000,""],["🎫","Concert tickets",6500,"sale"],["🏡","A weekend in a cosy cabin",25000,"worth every rouble"],["👟","Designer trainers",18000,""],["💆","A spa day",7000,"treat yourself"],["🎮","A new games console",45000,""],["☕","A top-of-the-range coffee machine",30000,"limited edition"],["🎭","Front-row theatre tickets",10000,""],["📸","A family photo shoot",5000,"sale"]]}],
+ph:["Persuading the committee",["Hear me out…","It's a one-off, I promise.","It's a steal at that price!","I've had my eye on it for months.","It's worth every penny.","I'll tighten my belt in January."],"Pushing back",["That's a bit steep.","It costs an arm and a leg!","Money doesn't grow on trees, you know.","Do you need it, or just want it?","Can't you shop around for a better deal?","Fine, but don't make a habit of it."]]},
+
+{n:19,t:"Christmas came early",mean:"something good happened unexpectedly, or sooner than you hoped",sc:{k:"in",wall:"#f3d6c6",emo:"🎁",win:false,tree:true},
+ex:"When the head teacher cancelled the test, it felt like Christmas had come early.",
+nat:"Often <i>It's like Christmas came early</i> or <b>Christmas has come early for…</b>. News headlines love it: <i>Christmas came early for the team when the goalkeeper dropped the ball.</i> It works any time of year — even in July!",
+fact:"A close Russian cousin is <i>Вот это подарок!</i> — but the English idiom makes the surprise feel even bigger by bringing a whole holiday forward.",
+cls:"Each of you unwraps a present under the tree and reads the headline. Your partner interviews you as the lucky person (or animal!) in the story. Use <i>Christmas came early</i> in your answers. Then swap.",
+home:"Unwrap one present under the tree and send your teacher a voice message as a newsreader: read the headline and present the full story behind it, using <i>Christmas came early</i>.",
+w:[{type:"presents",title:"Under the tree",intro:"Tap a present to unwrap it.",items:[["a grumpy old dog","Shelter dog Barnaby finds a new home on his twelfth birthday"],["a village school","Tiny village school wins 100 laptops in national competition"],["a seaside town","Snow falls on a southern beach town for the first time in forty years"],["a losing hockey team","Bottom-of-the-league team beats the champions 5–0"],["a café about to close","Mystery customer leaves a tip big enough to save family café"],["a local zoo","Rare snow leopard cubs born a month early at city zoo"],["a delivery driver","Whole street surprises its courier with 300 thank-you cards"],["a pensioners' choir","Village choir of pensioners invited to sing on national TV"],["a student with no money","Student finds forgotten winning lottery ticket in old textbook"],["a lonely neighbour","Teenagers “adopt” the grandma next door and cook her New Year dinner"]]}],
+ph:["Presenting the news",["Good evening. Our top story tonight…","In a surprising turn of events, …","For…, Christmas came early this year."],"Interviewing",["How did you feel when…?","Did you see it coming?","What are you going to do now?"]]},
+
+{n:20,t:"like turkeys voting for Christmas",mean:"people choosing something that will clearly harm them",sc:{k:"in",wall:"#f3d5c2",emo:"🦃",win:true,tree:true},
+ex:"Asking students to vote for Saturday lessons would be like turkeys voting for Christmas.",
+nat:"British, and mostly used in politics and the news. There's also a negative version: <b>Turkeys don't vote for Christmas</b> — people won't support something that's bad for them.",
+fact:"In Britain, roast turkey is the traditional Christmas dinner — which is why the turkey is the unlucky one in this idiom.",
+cls:"Do the quiz. Then think of a real example from the news, work, school or family life, and explain it to your partner, who decides whether it really is a case of turkeys voting for Christmas.",
+home:"Do the quiz. Then write a short opinion: <i>Would students ever vote for longer school days?</i> Use the idiom at least once.",
+w:[{type:"pick",title:"Turkey or not?",intro:"Is each situation like turkeys voting for Christmas, or not?",tf:true,items:[
+{s:"Students voting to have exams on 30 December",o:["Turkey!","Not a turkey"],a:0,why:"They'd ruin their own holidays."},
+{s:"Employees asking for an extra day off after New Year",o:["Turkey!","Not a turkey"],a:1,why:"That's clearly good for them."},
+{s:"Bakers supporting a ban on cake sales in December",o:["Turkey!","Not a turkey"],a:0,why:"December is their best month!"},
+{s:"Pensioners voting for higher pensions",o:["Turkey!","Not a turkey"],a:1,why:"Perfectly sensible for them."},
+{s:"Footballers agreeing to play on 1 January with no extra pay",o:["Turkey!","Not a turkey"],a:0,why:"They lose their holiday and get nothing for it."},
+{s:"Neighbours agreeing to share the cost of the street's New Year lights",o:["Turkey!","Not a turkey"],a:1,why:"Everyone pays a little and everyone benefits."}]}],
+ph:["Giving an opinion",["It makes no sense to…","Why on earth would…?","That would be like…"],"Seeing the other side",["Unless…","Maybe they think…","In the long run, …"]]},
+
+{n:21,t:"pig out / stuff your face",mean:"eat a lot, much more than you need",sc:{k:"in",wall:"#e9c09a",emo:"🍔",win:false,tree:false,food:true},
+ex:"We pigged out on Olivier salad on the 31st and then couldn't move until lunchtime.",
+nat:"Very informal: <b>pig out (on something)</b>. <b>Stuff your face</b> can sound rude about other people, so it's safest used jokingly about yourself. In polite company say <i>I had a bit too much</i> or <i>I couldn't eat another bite</i>.",
+fact:"English has a whole family of greedy-eating verbs: <i>gorge</i>, <i>wolf down</i>, <i>scoff</i> (British) and <i>binge</i>.",
+cls:"Do the chat with Grandma together. Then spin the feast wheel and tell your partner about a time you pigged out on that food — first informally, as to a friend, then politely, as if to your teacher.",
+home:"Do the chat with Grandma. Then spin the feast wheel and write two short messages about a time you pigged out on that food: one to a friend, one to your teacher.",
+w:[{type:"chat",title:"Grandma won't take no for an answer",intro:"It's New Year at Grandma's and she keeps offering food. Choose the most natural, polite reply.",who:"Grandma",msgs:[
+{m:"Have another piece of pie, darling!",o:["Thank you, it was delicious, but I couldn't eat another bite.","No. I pigged out already.","I'm full like a pig."],a:0},
+{m:"You've hardly touched the salad!",o:["I've had three helpings, Grandma — I'm absolutely stuffed!","I stuffed my face, give me a break.","I am fulled."],a:0},
+{m:"Just a little more duck, then?",o:["Maybe just a tiny piece — it's too good to say no to.","Duck? I'll pig out later.","Give me all the duck."],a:0},
+{m:"And dessert? I made your favourite Napoleon!",o:["Oh, go on then — I'll find room for that!","I will find a room.","Napoleon is too much eat."],a:0}]},
+{type:"wheel",title:"The feast wheel",intro:"Spin to choose your food.",items:["Olivier salad","Grandma's pies","A whole pizza","Two kilos of tangerines","Pelmeni","Pancakes with jam","Sushi","Chocolate from an advent calendar"]}],
+ph:["Informal",["I totally pigged out on…","I stuffed my face with…","I'm absolutely stuffed."],"Polite",["I'm full, thank you.","It was delicious, but I couldn't eat another bite.","Maybe just a small piece."]]},
+
+{n:22,t:"food coma",mean:"the heavy, sleepy feeling after eating a huge meal",sc:{k:"in",wall:"#f4d8c6",emo:"😴",win:false,tree:false,fire:true},
+ex:"After New Year lunch, the whole family lay on the sofa in a food coma.",
+nat:"<b>Be in</b> or <b>fall into a food coma</b>. It's informal and playful — nobody means a real coma. Similar: <i>I'm stuffed</i>, <i>the post-lunch dip</i>.",
+fact:"Scientists call it <i>postprandial somnolence</i> — <i>prandial</i> comes from the Latin word for a meal.",
+cls:"Build your New Year menu and check your food coma risk. Then compare menus with your partner and, using the timer, tell them for 60 seconds about your perfect lazy afternoon after the feast. Your partner counts the food expressions from Days 21–22 you use.",
+home:"Build your New Year menu and check your food coma risk. Then write a funny diary entry for 1 January, written from the sofa in a food coma.",
+w:[{type:"coma",title:"The food coma calculator",intro:"Tap the dishes on your New Year table and watch the meter.",items:[["🥗","Olivier salad",3],["🐟","Herring under a fur coat",3],["🦆","Roast duck",4],["🥔","Mashed potatoes",3],["🥟","Pelmeni",4],["🍊","Tangerines",1],["🍰","Napoleon cake",4],["🍞","Caviar sandwiches",2],["🧃","Sparkling juice",1],["🍇","Fruit salad",1],["🧀","Cheese plate",2],["🍫","A box of chocolates",3]],v:["Fresh as a daisy.","Pleasantly full.","Getting sleepy…","Seriously stuffed.","Full food coma! Zzz…"]},
+{type:"timer",title:"60-second sofa story",intro:"Talk without stopping!",sec:60}],
+ph:["Feeling full",["I can barely move.","I need a nap.","I'm in no state to…"],"Suggesting",["Shall we go for a walk to…?","Let's just chill and…","Anyone up for…?"]]},
+
+{n:23,t:"the gift that keeps on giving",mean:"something that keeps bringing benefits for a long time, or, ironically, keeps causing problems",sc:{k:"in",wall:"#f6dfcf",emo:"🐈",win:false,tree:false,gifts:true},
+ex:"This old car is the gift that keeps on giving: another repair bill!",
+nat:"Listen for the tone! It's used <b>ironically</b> at least as often as sincerely — about a cold that won't go away, a broken phone, or a problem that keeps coming back.",
+fact:"The phrase became popular through old American advertising. Today, its ironic use is everywhere.",
+cls:"Do <b>Sincere or ironic?</b> together. Then each draw a Gift card and convince your partner it's the gift that keeps on giving — sincerely or ironically, your choice! Your partner guesses which.",
+home:"Do <b>Sincere or ironic?</b>. Then draw a Gift card and write two short reviews of it: one sincere, one ironic, both using <i>the gift that keeps on giving</i>.",
+w:[{type:"pick",title:"Sincere or ironic?",intro:"How is the phrase used in each case?",tf:true,items:[
+{s:"My English course: new friends, a new job and a trip abroad!",o:["Sincere","Ironic"],a:0,why:"Real, lasting benefits."},
+{s:"That free kitten — now I own six cats.",o:["Sincere","Ironic"],a:1,why:"The “gift” keeps causing problems."},
+{s:"My phone contract: a new hidden fee every single month.",o:["Sincere","Ironic"],a:1,why:"Definitely not a happy gift."},
+{s:"A library card: free books for life.",o:["Sincere","Ironic"],a:0,why:"A genuine long-term benefit."},
+{s:"This cold: week three and counting.",o:["Sincere","Ironic"],a:1,why:"It just won't go away."},
+{s:"Learning to cook: I eat well every single day.",o:["Sincere","Ironic"],a:0,why:"A skill that keeps paying off."}]},
+{type:"deck",title:"Gift cards",intro:"Draw a card. Is it the gift that keeps on giving?",items:["A puppy","A gym membership","A sourdough starter","A language course","A plant that grows everywhere","A drum kit for a 10-year-old","A cookbook","A subscription box","A karaoke machine","A pair of noisy slippers"]}],
+ph:["Sincere",["Not only…, but also…","In the long run, …","I still use it every day."],"Ironic",["Oh great, just what I needed.","Lucky me!","Here we go again."]]},
+
+{n:24,t:"ring in the New Year",mean:"celebrate the start of a new year, especially at midnight on 31 December",also:"see in the New Year",sc:{k:"out",sky:["#141c45","#2e3a78"],emo:"🎆",houses:true,lamp:true,lights:true},
+ex:"We rang in the New Year on the main square, with sparklers and thousands of strangers.",
+nat:"<b>Ring in</b> (past: <b>rang in</b>) the New Year. The partner phrase is <i>ring out the old year</i>. You can also <i>see in the New Year</i>.",
+fact:"Bells really were rung at midnight to welcome the new year — and in Russia the Kremlin chimes still mark the moment.",
+cls:"Fill the gaps. Then take turns with the dilemmas: choose, explain, and finally agree with your partner on the perfect way to ring in the New Year.",
+home:"Fill the gaps and decide on the dilemmas. Then write how you rang in last New Year and how you plan to ring in this one.",
+w:[{type:"gaps",title:"Fill the gaps",intro:"Type one word in each gap.",items:[["We rang ","in"," the New Year with fireworks."],["Out with the old, ","in"," with the new!"],["Let's see ","in"," the New Year together."],["Last year we ","rang"," in the New Year in Kazan."]]},
+{type:"rather",title:"Would you rather?",intro:"Tap the option you'd choose.",lead:"Would you rather ring in the New Year…",items:[["on a crowded square with fireworks","at home in pyjamas with family"],["dancing until 5 a.m.","asleep by 12:30 after the chimes"],["somewhere hot, on a beach","somewhere snowy, in the mountains"]]}],
+ph:["Talking traditions",["We always…","It's a tradition to…","At midnight, we…"],"Making plans",["This year I'm thinking of…","Ideally, I'd…","We'll probably…"]]}
+];
+const BIG={n:25,t:"the big revision",intro:"24 days, 24 expressions. Time to see which ones have really stuck.",sc:{k:"out",sky:["#141c45","#2e3a78"],emo:"🎅",trees:true}};
+
+{
+const YEAR=2026;
+const h32=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+const PWH=801519073;
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode=store.get('adv-mode','class');
+let teacher=store.get('adv-teacher',false);
+const seen=new Set(store.get('adv-seen',[]));
+const isOpen=n=>teacher||new Date()>=new Date(YEAR,11,n);
+const isToday=n=>{const d=new Date();return d.getFullYear()===YEAR&&d.getMonth()===11&&d.getDate()===n};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const plain=s=>{const e=document.createElement('div');e.innerHTML=s;return e.textContent};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const dots=(done,n,label)=>`<div class="prog"><span>${Array.from({length:n},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('')}</span><b>${done} of ${n}${label?' '+label:''}</b></div>`;
+
+{const s=$('#snow');let h='';for(let i=0;i<70;i++){const sz=2+Math.random()*3;h+=`<i style="left:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${9+Math.random()*14}s;animation-delay:-${Math.random()*20}s;opacity:${.3+Math.random()*.6}"></i>`}s.innerHTML=h}
+
+const top=back=>`<div class="top"><a class="logo" href="#"><b>WINTER<br>IDIOMS</b></a>${back?'<a class="back" href="#">‹&nbsp; Back to calendar</a>':''}</div>`;
+
+/* ---------- calendar ---------- */
+function calendar(){
+ let w='';
+ for(let n=1;n<=25;n++){const o=isOpen(n);
+  w+=`<button class="win ${o?'open':'locked'} ${isToday(n)?'today':''} ${n===25?'star':''}" data-n="${n}" aria-label="Day ${n}${o?'':' (locked)'}">${n===25?'<span class="st">★</span>':''}${seen.has(n)?'<em class="tick">✓</em>':''}<span>${n}</span><i class="sill"></i></button>`}
+ app.innerHTML=top(false)+`
+ <div class="hero"><h1>24 winter phrasals &amp; idioms</h1><p>A B2–C1 advent calendar: a new expression every day from 1 to 24 December, and the big revision on the 25th.</p></div>
+ <div class="house"><svg class="roof" viewBox="0 0 720 150" aria-hidden="true"><path d="M14 148 L360 14 L706 148" fill="#0f2e23" stroke="#b8893a" stroke-width="3"/><path d="M40 148 L360 30 L680 148" fill="none" stroke="rgba(232,194,122,.35)" stroke-width="1.5"/><circle cx="360" cy="74" r="26" fill="none" stroke="#e8c27a" stroke-width="2.5"/><circle cx="360" cy="74" r="17" fill="none" stroke="rgba(232,194,122,.5)"/><text x="360" y="81" text-anchor="middle" fill="#e8c27a" font-size="20">★</text>${Array.from({length:11},(_,i)=>`<circle cx="${230+i*26}" cy="${126-Math.sin(i/10*Math.PI)*14}" r="3.4" fill="#f3d48c"/>`).join('')}</svg>
+ <div class="facade"><div class="grid">${w}</div></div></div>
+ <div class="legend"><span><i style="background:#d9b15f"></i>Open</span><span><i style="border:2px solid #b8893a"></i>Opens on its date</span><span><i style="background:#b52e2c"></i>Visited</span></div>
+ <div class="foot"><div>New windows open at midnight each day in December.</div><button id="tm">${teacher?'Teacher preview is on: lock future days':'Teacher preview'}</button><form id="pw" class="pw" hidden><label>Teacher password<input type="password" autocomplete="off"></label><div class="row"><button class="btn" type="submit">Open all days</button><button class="btn ghost cancel" type="button">Cancel</button></div><p class="err" hidden>Wrong password — try again.</p></form></div>`;
+ app.querySelectorAll('.win').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(isOpen(n))location.hash='day-'+n;else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`Patience! Day ${n} opens on ${n} December.`)}});
+ $('#tm').onclick=()=>{if(teacher){teacher=false;store.set('adv-teacher',false);calendar();toast('Future days are locked again.');return}
+  const f=$('#pw');f.hidden=false;f.querySelector('input').value='';f.querySelector('input').focus();f.querySelector('.err').hidden=true};
+ $('#pw').onsubmit=e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim();if(h32(v)===PWH){teacher=true;store.set('adv-teacher',true);calendar();toast('All days are open on this device.')}else{e.target.querySelector('.err').hidden=false}};
+ $('#pw .cancel').onclick=()=>{$('#pw').hidden=true};
+}
+
+/* ---------- illustrated scenes ---------- */
+function bulbs(y0,amp,n,x0=10,x1=390){let p=`<path d="M${x0} ${y0} Q200 ${y0+amp*2} ${x1} ${y0}" fill="none" stroke="#3b2a22" stroke-width="1.5" opacity=".7"/>`;for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,y=(1-t)*(1-t)*y0+2*t*(1-t)*(y0+amp*2)+t*t*y0;p+=`<circle cx="${x}" cy="${y+6}" r="5.5" fill="#ffd76a"/><circle cx="${x}" cy="${y+6}" r="11" fill="#ffd76a" opacity=".18"/>`}return p}
+function treeSvg(x,y,s,deco=true){let t=`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="96" width="14" height="18" fill="#6b4a2f"/><rect x="-22" y="108" width="44" height="22" rx="3" fill="#b9573a"/><path d="M0 0 L34 40 H18 L44 72 H24 L54 100 H-54 L-24 72 H-44 L-18 40 H-34Z" fill="#2f6b4c"/><path d="M0 0 L34 40 H18 L44 72 H24 L54 100 H0Z" fill="#285c41"/>`;if(deco){t+=`<path d="M0 6 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#f2c94c"/>`;[[-12,48,'#c83a32'],[16,58,'#f2c94c'],[-26,82,'#f2c94c'],[22,86,'#c83a32'],[0,72,'#e8e3d3'],[-6,30,'#c83a32']].forEach(([a,b,c])=>t+=`<circle cx="${a}" cy="${b}" r="5" fill="${c}"/>`)}return t+'</g>'}
+function house(x,y,w,h,c,roof){let s=`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><path d="M${x-6} ${y} L${x+w/2} ${y-roof} L${x+w+6} ${y}Z" fill="#6f4a5e"/><path d="M${x-6} ${y} L${x+w/2} ${y-roof} L${x+w+6} ${y} L${x+w+6} ${y+5} L${x+w/2} ${y-roof+6} L${x-6} ${y+5}Z" fill="#fff"/>`;for(let r=0;r<2;r++)for(let k=0;k<Math.max(1,Math.floor(w/26));k++)s+=`<rect x="${x+8+k*26}" y="${y+12+r*26}" width="12" height="15" rx="2" fill="#ffd27a"/>`;return s+'</g>'}
+function scene(sc,id){
+ const W=400,H=480;let g='';
+ if(sc.k==='in'){
+  const wall=sc.wall,dark=sc.dark;
+  g+=`<rect width="${W}" height="${H}" fill="${wall}"/><rect y="350" width="${W}" height="130" fill="${dark?'#2a1b1d':'#c98d62'}"/><rect y="350" width="${W}" height="6" fill="${dark?'#1c1214':'#b37a52'}"/>`;
+  if(!dark)for(let i=0;i<6;i++)g+=`<line x1="0" x2="${W}" y1="${372+i*20}" y2="${372+i*20}" stroke="#b97f56" stroke-width="1" opacity=".5"/>`;
+  if(sc.win!==false){g+=`<defs><linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26306a"/><stop offset="1" stop-color="#6070b8"/></linearGradient></defs><path d="M230 230 V120 A60 60 0 0 1 350 120 V230Z" fill="url(#w${id})" stroke="#fff4ea" stroke-width="8"/>`;
+   for(let i=0;i<14;i++)g+=`<circle cx="${240+(i*37)%105}" cy="${80+(i*29)%130}" r="2.4" fill="#fff"/>`;
+   g+=`<path d="M234 205 h112 v21 h-112z" fill="#fff"/><rect x="250" y="190" width="30" height="20" fill="#b9473a"/><path d="M246 192 L265 178 L284 192Z" fill="#fff"/><rect x="292" y="186" width="36" height="24" fill="#d9a45a"/><path d="M288 188 L310 172 L332 188Z" fill="#fff"/><rect x="258" y="196" width="6" height="7" fill="#ffd27a"/><rect x="300" y="194" width="7" height="8" fill="#ffd27a"/><rect x="314" y="194" width="7" height="8" fill="#ffd27a"/>`}
+  else g+=`<g transform="translate(300 120)"><circle r="40" fill="none" stroke="#3f7a4f" stroke-width="16"/>${Array.from({length:12},(_,i)=>`<circle cx="${Math.cos(i/12*6.283)*40}" cy="${Math.sin(i/12*6.283)*40}" r="4" fill="#c83a32"/>`).join('')}<path d="M-14 36 l14 -8 14 8 -6 16 -8 -10 -8 10z" fill="#d63b32"/></g>`;
+  g+=bulbs(28,10,9);
+  g+=`<rect x="28" y="190" width="130" height="10" rx="3" fill="#a5683f"/><rect x="40" y="152" width="14" height="38" fill="#2f6b4c"/><rect x="56" y="158" width="12" height="32" fill="#b93a32"/><rect x="70" y="148" width="12" height="42" fill="#3d7a56"/><g transform="translate(118 176)"><circle r="16" fill="#e8f2f6" opacity=".9"/><rect x="-12" y="12" width="24" height="6" fill="#5a3b2a"/><path d="M-6 6 L0 -4 L6 6Z" fill="#c83a32"/></g>`;
+  g+=`<path d="M100 200 q-6 30 4 56 M110 200 q8 26 -2 50" stroke="#3f7a4f" stroke-width="3" fill="none"/>${[[98,218],[108,236],[103,252],[114,214]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="6" ry="4" fill="#4f8a5c"/>`).join('')}`;
+  if(sc.fire)g+=`<g transform="translate(22 262)"><rect width="76" height="92" fill="#7a4b3a"/><rect x="12" y="30" width="52" height="62" rx="24" fill="#2a1a16"/><path d="M38 92 c-18 -8 -10 -30 0 -42 c4 14 18 16 12 32 c8 -6 6 -14 6 -14 c8 12 0 24 -18 24z" fill="#f28c28"/><path d="M38 92 c-8 -4 -4 -16 0 -22 c4 8 10 10 6 22z" fill="#ffd36a"/><rect x="-4" y="-6" width="84" height="10" fill="#94604a"/></g>`;
+  else if(!sc.food)g+=`<g transform="translate(18 280)"><rect width="96" height="74" rx="18" fill="#b9573a"/><rect x="8" y="-22" width="80" height="44" rx="14" fill="#c96a4a"/><rect x="14" y="10" width="40" height="30" rx="8" fill="#f6ede0"/></g>`;
+  if(sc.tree)g+=treeSvg(345,240,1);
+  if(sc.shop){for(let r=0;r<3;r++)for(let k=0;k<4;k++)g+=`<rect x="${22+k*28}" y="${210+r*46}" width="22" height="34" rx="3" fill="${['#e2a04a','#8b6cc4','#4f9a6a','#e46b5a'][(r+k)%4]}"/>`;g+=`<rect x="16" y="244" width="120" height="5" fill="#ece3d6"/><rect x="16" y="290" width="120" height="5" fill="#ece3d6"/><rect x="16" y="336" width="120" height="5" fill="#ece3d6"/>`}
+  if(sc.food)g+=`<ellipse cx="200" cy="420" rx="170" ry="46" fill="#8a4f32"/><ellipse cx="200" cy="412" rx="170" ry="46" fill="#a8603c"/>${[[110,404,'#f2b84b'],[170,420,'#e56b4a'],[240,402,'#f6e1b5'],[300,418,'#d9843a']].map(([a,b,c])=>`<rect x="${a-22}" y="${b-14}" width="44" height="26" rx="4" fill="${c}"/>`).join('')}`;
+  if(sc.gifts)g+=`<ellipse cx="200" cy="410" rx="150" ry="30" fill="#f4e6d2"/><rect x="140" y="330" width="90" height="70" fill="#2f6b4c"/><rect x="180" y="330" width="10" height="70" fill="#f2c94c"/><rect x="230" y="350" width="70" height="56" fill="#d9a83a"/><rect x="262" y="350" width="8" height="56" fill="#fff"/>`;
+  else if(!sc.food)g+=`<ellipse cx="200" cy="420" rx="150" ry="32" fill="${dark?'#4a2a2c':'#f3e3cf'}"/><ellipse cx="200" cy="420" rx="128" ry="24" fill="none" stroke="${dark?'#6a3a3c':'#c95f4a'}" stroke-width="5"/>`;
+  if(dark)g+=`<rect width="${W}" height="${H}" fill="#120a0c" opacity=".15"/>`;
+ } else {
+  const [a,b]=sc.sky;
+  g+=`<defs><linearGradient id="s${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="l${id}"><stop offset="0" stop-color="#ffe08a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#s${id})"/>`;
+  for(let i=0;i<30;i++)g+=`<circle cx="${(i*67)%400}" cy="${(i*41)%330}" r="${1.4+(i%3)*.8}" fill="#fff" opacity="${sc.light?.9:.8}"/>`;
+  if(!sc.light)g+=`<circle cx="330" cy="70" r="22" fill="#fdf3d0" opacity=".9"/>`;
+  g+=`<path d="M0 300 Q60 250 120 290 T240 280 T400 270 V360 H0Z" fill="${sc.light?'#e2d4dc':'#c8cde8'}" opacity=".8"/>`;
+  if(sc.houses){g+=house(14,250,70,90,sc.light?'#d9b7a6':'#8a4a4a',36)+house(96,272,60,70,sc.light?'#cfa8a0':'#6d5b8a',30)+house(250,260,64,82,sc.light?'#d6bba8':'#7d4f6a',32)+house(324,240,70,100,sc.light?'#c9a291':'#9a5a48',38);
+   if(sc.shop||sc.lamp)g+=`<path d="M316 236 h86 l-6 18 h-74z" fill="#c83a32"/>${[0,1,2,3,4].map(i=>`<rect x="${320+i*16}" y="236" width="8" height="18" fill="#fff"/>`).join('')}`}
+  if(sc.trees||sc.bigtree)g+=treeSvg(60,250,.8,false)+treeSvg(345,244,.9,false)+`<path d="M18 330 Q40 300 62 330Z M330 330 Q360 296 392 330Z" fill="#fff"/>`;
+  if(sc.bigtree)g+=treeSvg(200,170,1.5);
+  if(sc.lights)g+=bulbs(232,10,12,14,394);
+  if(sc.lamp)g+=`<g transform="translate(150 200)"><circle cx="0" cy="0" r="46" fill="url(#l${id})"/><rect x="-3" y="10" width="6" height="140" fill="#1e2b26"/><path d="M-12 -12 h24 l-4 22 h-16z" fill="#ffd27a" stroke="#1e2b26" stroke-width="3"/><path d="M-15 -14 h30 l-15 -10z" fill="#fff"/><rect x="-9" y="148" width="18" height="6" fill="#1e2b26"/></g>`;
+  g+=bulbs(30,12,10);
+  if(sc.ice)g+=`<path d="M0 380 H400 V480 H0Z" fill="#5e6f9e"/><path d="M40 410 l40 -6 30 14 M200 400 l50 10 40 -8 M120 450 l60 -10 40 12" stroke="#c9d6f0" stroke-width="2" fill="none"/><path d="M250 430 l40 -26 50 4 20 26z" fill="#eef4fb"/><path d="M60 440 l30 -16 34 6 6 14z" fill="#eef4fb"/>`;
+  else g+=`<path d="M0 360 Q90 330 200 352 T400 340 V480 H0Z" fill="#fff"/><path d="M0 420 Q120 398 240 418 T400 410 V480 H0Z" fill="#eef1fb"/>`;
+  g+=`${[[30,440],[372,446]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-22 10 Q0 -22 22 10Z" fill="#3f7a4f"/>${[-10,-2,7,12].map((k,i)=>`<circle cx="${k}" cy="${-6+(i%2)*6}" r="3" fill="#c83a32"/>`).join('')}</g>`).join('')}`;
+ }
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg><div class="emo">${sc.emo}</div>`;
+}
+
+/* ---------- widgets ---------- */
+const W={};
+W.slider={html:w=>w.items.map(s=>`<div class="item"><q>${s}</q><input type="range" min="0" max="100" value="50" aria-label="${plain(s)}"><div class="ends"><span>${w.left.toUpperCase()}</span><span>${w.right.toUpperCase()}</span></div><div class="verdict">${w.v[2]}</div></div>`).join(''),
+ bind:(b,w)=>b.querySelectorAll('input').forEach(r=>r.oninput=()=>{r.parentNode.querySelector('.verdict').textContent=w.v[Math.min(4,Math.floor(r.value/20.0001))]})};
+W.coin={html:w=>`<button class="coin" aria-label="Flip the coin"><b>${w.a[0]}</b><small>${w.a[1]}</small></button><p class="hint">Tap to flip</p>`,
+ bind:(b,w)=>{const c=b.querySelector('.coin');c.onclick=()=>{c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');const s=Math.random()<.5?w.a:w.b;setTimeout(()=>{c.innerHTML=`<b>${s[0]}</b><small>${s[1]}</small>`;c.classList.toggle('santa',s===w.b)},300)}}};
+W.flip={html:w=>`<div class="flips">${w.cards.map((c,i)=>`<button class="fl" data-i="${i}"><b>${c[0]}</b><small>tap to flip</small></button>`).join('')}</div>`,
+ bind:(b,w)=>b.querySelectorAll('.fl').forEach(x=>x.onclick=()=>{const c=w.cards[x.dataset.i],on=x.classList.toggle('on');x.innerHTML=on?`${c[1]}<small>tap to flip back</small>`:`<b>${c[0]}</b><small>tap to flip</small>`})};
+W.timer={html:w=>`<div class="timer"><div class="t">${fmt(w.sec)}</div><div class="row"><button class="btn st">Start</button><button class="btn ghost rs">Reset</button></div></div>`,
+ bind:(b,w)=>{const t=b.querySelector('.t'),st=b.querySelector('.st');let left=w.sec,h=null;const stop=()=>{clearInterval(h);h=null;st.textContent='Start'};st.onclick=()=>{if(h){stop();return}if(left<=0)left=w.sec;st.textContent='Pause';h=setInterval(()=>{left--;t.textContent=left>0?fmt(left):"Time's up!";if(left<=0)stop()},1000)};b.querySelector('.rs').onclick=()=>{stop();left=w.sec;t.textContent=fmt(left)}}};
+W.gaps={html:w=>w.items.map(it=>`<div class="item gap"><q>${it[0]}<input data-a="${it[1]}" aria-label="gap" autocomplete="off" spellcheck="false">${it[2]}</q></div>`).join('')+`<div class="row" style="margin-top:18px"><button class="btn chk">Check</button><button class="btn ghost shw">Show answers</button></div><div class="score" aria-live="polite"></div>`,
+ bind:(b)=>{const ins=[...b.querySelectorAll('input')],sc=b.querySelector('.score');b.querySelector('.chk').onclick=()=>{let g=0;ins.forEach(i=>{const ok=i.value.trim().toLowerCase()===i.dataset.a.toLowerCase();i.classList.toggle('ok',ok);i.classList.toggle('no',!ok);if(ok)g++});sc.textContent=`${g} out of ${ins.length}${g===ins.length?' — perfect!':''}`};b.querySelector('.shw').onclick=()=>ins.forEach(i=>{i.value=i.dataset.a;i.classList.add('ok');i.classList.remove('no')})}};
+W.quiz={html:w=>w.qs.map(q=>`<div class="item" data-a="${q.a}"><q>${q.q}</q><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="why" hidden>${q.why||''}</p></div>`).join('')+`<div class="score" aria-live="polite"></div>`,
+ bind:(b,w)=>{const items=[...b.querySelectorAll('.item')];let got=0,done=0;items.forEach(it=>{const r=+it.dataset.a;it.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(it.dataset.done)return;it.dataset.done=1;done++;if(+o.dataset.j===r){o.classList.add('ok');got++}else{o.classList.add('no');it.querySelector(`.opt[data-j="${r}"]`).classList.add('ok')}it.querySelector('.why').hidden=false;if(done===items.length)b.querySelector('.score').textContent=w.final?w.final(got,items.length):`You got ${got} out of ${items.length}.`})})}};
+
+// pick: tap-the-answer list with progress dots (gap sentences, true/false, message replies)
+W.pick={html:w=>`<div class="pg">${dots(0,w.items.length)}</div>`+w.items.map((it,i)=>`<div class="item pk" data-i="${i}">${it.who?`<div class="from">${it.who}</div><div class="bub">${it.m}</div>`:`<div class="num">${i+1}</div><q class="pq">${w.gap?it.s.replace('___','<span class="blank">______</span>'):it.s}</q>`}<div class="opts ${w.block?'blk':''}">${(w.block?shuffle(it.o.map((o,j)=>[o,j])):it.o.map((o,j)=>[o,j])).map(([o,j])=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('')+`<div class="score" aria-live="polite"></div><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{let done=0,got=0;const n=w.items.length;
+  b.querySelectorAll('.pk').forEach(el=>{const it=w.items[el.dataset.i];el.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(el.dataset.done)return;el.dataset.done=1;done++;const j=+o.dataset.j,ok=j===it.a;if(ok){o.classList.add('ok');got++}else{o.classList.add('no');el.querySelector(`.opt[data-j="${it.a}"]`).classList.add('ok')}
+   const bl=el.querySelector('.blank');if(bl){bl.textContent=it.o[it.a];bl.classList.add(ok?'good':'fix')}
+   const wy=el.querySelector('.why');wy.innerHTML=(ok?'<b>Yes!</b> ':'<b>Not quite.</b> ')+(it.why||'');wy.hidden=false;
+   b.querySelector('.pg').innerHTML=dots(done,n);if(done===n)b.querySelector('.score').textContent=`You got ${got} out of ${n}${got===n?' — perfect!':'.'}`})});
+  b.querySelector('.again').onclick=re}};
+
+// chat simulation
+W.chat={html:w=>`<div class="pg">${dots(0,w.msgs.length)}</div><div class="phone"><div class="ph-top"><i>${w.who[0]}</i><div><b>${w.who}</b><small>online</small></div></div><div class="ph-log" aria-live="polite"></div><div class="ph-opts"></div></div><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{const log=b.querySelector('.ph-log'),opts=b.querySelector('.ph-opts');let i=0,first=0,miss=false;
+  const say=(t,me)=>{log.insertAdjacentHTML('beforeend',`<div class="msg ${me?'me':''}">${t}</div>`);log.scrollTop=log.scrollHeight};
+  const next=()=>{if(i>=w.msgs.length){opts.innerHTML=`<p class="done">Chat finished! ${first} of ${w.msgs.length} natural replies on the first try.</p>`;return}
+   const m=w.msgs[i];say(m.m);miss=false;opts.innerHTML=shuffle(m.o.map((o,j)=>[o,j])).map(([o,j])=>`<button class="reply" data-j="${j}">${o}</button>`).join('');
+   opts.querySelectorAll('.reply').forEach(r=>r.onclick=()=>{if(+r.dataset.j===m.a){if(!miss)first++;say(m.o[m.a],true);i++;b.querySelector('.pg').innerHTML=dots(i,w.msgs.length);opts.innerHTML='';setTimeout(next,600)}else{miss=true;r.classList.add('no');r.disabled=true;toast('Hmm, not quite natural — try another reply.')}})};
+  next();b.querySelector('.again').onclick=re}};
+
+// ranking with arrows
+W.rank={html:w=>`<div class="rlab">${w.top}</div><ol class="rank">${w.items.map(t=>`<li><span>${t}</span><span class="arr"><button class="up" aria-label="Move up">▲</button><button class="dn" aria-label="Move down">▼</button></span></li>`).join('')}</ol><div class="rlab">${w.bot}</div><div class="row left"><button class="btn lock">Lock in my ranking</button><button class="link again">Start again</button></div><div class="result" hidden></div>`,
+ bind:(b,w,re)=>{const ol=b.querySelector('.rank');const fix=()=>[...ol.children].forEach((li,k,a)=>{li.querySelector('.up').disabled=k===0;li.querySelector('.dn').disabled=k===a.length-1});fix();
+  ol.onclick=e=>{const li=e.target.closest('li');if(!li||ol.classList.contains('locked'))return;if(e.target.classList.contains('up')&&li.previousElementSibling)ol.insertBefore(li,li.previousElementSibling);if(e.target.classList.contains('dn')&&li.nextElementSibling)ol.insertBefore(li.nextElementSibling,li);fix()};
+  b.querySelector('.lock').onclick=()=>{ol.classList.add('locked');const L=[...ol.children].map(li=>li.firstChild.textContent);const r=b.querySelector('.result');r.hidden=false;r.innerHTML=`<h3>Your ranking</h3><p>You'd happily brave: <b>${L[0].toLowerCase()}</b>.</p><p>Never in a million years: <b>${L[L.length-1].toLowerCase()}</b>.</p>`};
+  b.querySelector('.again').onclick=re}};
+
+// would you rather
+W.rather={html:w=>`<div class="pg">${dots(0,w.items.length,'decided')}</div>`+w.items.map((p,i)=>`<div class="item rv" data-i="${i}"><h4>Dilemma ${i+1}: ${w.lead}</h4><div class="pair"><button class="opt">${p[0]}</button><em>or</em><button class="opt">${p[1]}</button></div></div>`).join('')+`<div class="result" hidden></div><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{const ch={};b.querySelectorAll('.rv').forEach(el=>el.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{el.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===o));ch[el.dataset.i]=o.textContent;const k=Object.keys(ch).length;b.querySelector('.pg').innerHTML=dots(k,w.items.length,'decided');if(k===w.items.length){const r=b.querySelector('.result');r.hidden=false;r.innerHTML=`<h3>Your choices</h3>`+w.items.map((p,i)=>`<p>${w.lead.replace('Would you rather ','You\'d rather ').replace('…','')} <b>${ch[i]}</b>.</p>`).join('')}}));b.querySelector('.again').onclick=re}};
+
+// deck of cards
+W.deck={html:w=>`<div class="deckw"><button class="deck" aria-live="polite"><span>TAP TO DRAW A CARD</span></button><p class="cnt">${w.items.length} cards in the deck</p></div>`,
+ bind:(b,w)=>{let bag=shuffle(w.items);const d=b.querySelector('.deck'),c=b.querySelector('.cnt');d.onclick=()=>{if(!bag.length){bag=shuffle(w.items);toast('Deck reshuffled!')}const t=bag.pop();d.classList.remove('go');void d.offsetWidth;d.classList.add('go','up');d.innerHTML=`<span>${t}</span>`;c.textContent=bag.length?`${bag.length} cards left — tap for another`:'Last card! Tap to reshuffle'}}};
+
+// spinning wheel
+W.wheel={html:w=>{const n=w.items.length,R=150,cols=['#1f5a40','#b5302d','#e1b866','#f4ead8'];let s='';w.items.forEach((t,i)=>{const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2;const x0=R*Math.cos(a0),y0=R*Math.sin(a0),x1=R*Math.cos(a1),y1=R*Math.sin(a1);const mid=(a0+a1)/2,deg=mid*180/Math.PI;const col=cols[i%4],tc=i%4>1?'#3a1a0a':'#fff';s+=`<path d="M0 0 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${col}" stroke="#e8c27a" stroke-width="2"/><text transform="rotate(${deg}) translate(92 0)" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="${tc}">${(t.length>20?t.slice(0,19)+'…':t)}</text>`});
+  return `<div class="wheelw"><svg viewBox="-170 -170 340 340" class="wh"><g class="spin">${s}</g><circle r="${R}" fill="none" stroke="#e8c27a" stroke-width="6"/><path d="M-12 -172 L12 -172 L0 -146Z" fill="#f6ecd6"/></svg><button class="hub">Spin!</button></div><div class="result" hidden aria-live="polite"></div>`},
+ bind:(b,w)=>{const g=b.querySelector('.spin'),n=w.items.length;let rot=0,busy=false;b.querySelector('.hub').onclick=()=>{if(busy)return;busy=true;const k=Math.floor(Math.random()*n);const target=360-(k+.5)*360/n;rot+=1440+((target-rot%360)+360)%360;g.style.transform=`rotate(${rot}deg)`;setTimeout(()=>{busy=false;const r=b.querySelector('.result');r.hidden=false;r.innerHTML=`<h3>${w.items[k]}</h3>`},3300)}}};
+
+// thin-ice rating
+const iceSvg=n=>`<svg viewBox="0 0 40 30" class="ice"><path d="M2 8 L12 2 L32 3 L38 12 L34 26 L8 28 L2 18Z" fill="#eaf3fb" stroke="#9fb7d6"/>${n>1?'<path d="M18 4 L16 14 L22 18" stroke="#5f7fa8" fill="none"/>':''}${n>2?'<path d="M16 14 L6 18" stroke="#5f7fa8" fill="none"/>':''}${n>3?'<path d="M22 18 L30 26 M22 18 L34 12" stroke="#5f7fa8" fill="none"/>':''}${n>4?'<path d="M2 18 L38 12" stroke="#2c4a78" stroke-width="2" fill="none"/>':''}</svg>`;
+W.rate={html:w=>`<div class="pg">${dots(0,w.items.length,'rated')}</div>`+w.items.map((t,i)=>`<div class="item rt" data-i="${i}"><div class="icew">${iceSvg(0)}</div><div><q class="pq">${t}</q><div class="nums">${[1,2,3,4,5].map(k=>`<button class="nb" data-k="${k}">${k}</button>`).join('')}</div></div></div>`).join('')+`<div class="result" hidden></div><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{const sc={};b.querySelectorAll('.rt').forEach(el=>el.querySelectorAll('.nb').forEach(x=>x.onclick=()=>{const k=+x.dataset.k;sc[el.dataset.i]=k;el.querySelectorAll('.nb').forEach(y=>y.classList.toggle('sel',y===x));el.querySelector('.icew').innerHTML=iceSvg(k);const d=Object.keys(sc).length;b.querySelector('.pg').innerHTML=dots(d,w.items.length,'rated');if(d===w.items.length){const ks=Object.keys(sc).sort((a,c)=>sc[c]-sc[a]);const r=b.querySelector('.result');r.hidden=false;r.innerHTML=`<h3>Your thinnest ice</h3><p><b>${w.items[ks[0]]}</b> (${sc[ks[0]]}/5)</p><h3>Totally safe ground</h3><p><b>${w.items[ks[ks.length-1]]}</b> (${sc[ks[ks.length-1]]}/5)</p>`}}));b.querySelector('.again').onclick=re}};
+
+// story dice
+W.dice={html:w=>`<div class="dice">${w.cols.map(c=>`<div><h4>${c[0]}</h4><div class="die">?</div></div>`).join('')}</div><div class="row"><button class="btn dark roll">Roll the dice</button></div>`,
+ bind:(b,w)=>{const ds=b.querySelectorAll('.die');b.querySelector('.roll').onclick=()=>{let t=0;const h=setInterval(()=>{ds.forEach((d,i)=>d.textContent=rnd(w.cols[i][1]));if(++t>8){clearInterval(h);ds.forEach(d=>d.classList.add('set'))}},90)}}};
+
+// table plan
+W.table={html:w=>`<div class="tbl"><div class="board">${w.center}</div>${w.guests.map((g,i)=>`<button class="guest g${i}" data-i="${i}" aria-label="${g[0]}"><span class="face">☹</span><small>${g[0]}</small></button>`).join('')}</div><div class="pcard" hidden></div><p class="hint sorted">0 of ${w.guests.length} guests sorted</p><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{const ok=new Set();let cur=null;const pc=b.querySelector('.pcard');b.querySelectorAll('.guest').forEach(g=>g.onclick=()=>{cur=+g.dataset.i;b.querySelectorAll('.guest').forEach(x=>x.classList.toggle('act',x===g));const G=w.guests[cur];pc.hidden=false;pc.innerHTML=`<small>PROBLEM CARD</small><h3>${G[1]}</h3><p>${G[2]}</p>${ok.has(cur)?'<p class="okm">✓ Sorted!</p>':'<button class="btn dark srt">We\'ve sorted it!</button>'}`;const s=pc.querySelector('.srt');if(s)s.onclick=()=>{ok.add(cur);g.classList.add('happy');g.querySelector('.face').textContent='☺';s.outerHTML='<p class="okm">✓ Sorted!</p>';b.querySelector('.sorted').textContent=ok.size===w.guests.length?'Everyone\'s happy — nobody is left out in the cold!':`${ok.size} of ${w.guests.length} guests sorted`}});b.querySelector('.again').onclick=re}};
+
+// two truths and a lie
+W.truths={html:w=>`<div class="sub"><h3>Storyteller: topic cards</h3><p class="lead">Draw three cards. Make two of your stories true and one a lie.</p><div class="tc">${[1,2,3].map(i=>`<button class="tcard" data-i="${i}"><span>${i}</span></button>`).join('')}</div><button class="link redraw">Draw new cards</button></div>
+ <div class="sub"><h3>Listener: suspicion meter</h3><p class="lead">While your partner talks, drag the slider for each story. React as you go!</p><div class="chips">${w.react.map(r=>`<span class="chip">${r}</span>`).join('')}</div>${[1,2,3].map(i=>`<div class="item"><h4>Story ${i}</h4><input type="range" min="0" max="100" value="50" class="sus" aria-label="Story ${i}"><div class="ends"><span>TOTALLY BELIEVABLE</span><span>TOTAL FIB</span></div><div class="verdict">Hmm, not sure…</div></div>`).join('')}
+ <p class="lead"><b>Reveal:</b> when the storyteller tells you which story was the lie, tap that number.</p><div class="row">${[1,2,3].map(i=>`<button class="nb big rev" data-i="${i}">${i}</button>`).join('')}</div><div class="result" hidden></div><button class="link again">New round</button></div>`,
+ bind:(b,w,re)=>{const draw=()=>{const c=shuffle(w.cards);b.querySelectorAll('.tcard').forEach((t,i)=>{t.classList.remove('on');t.onclick=()=>{t.classList.add('on');t.innerHTML=`<span>${c[i]}</span>`};t.innerHTML=`<span>${i+1}</span>`})};draw();b.querySelector('.redraw').onclick=draw;
+  const V=['Totally believable!','Sounds true.','Hmm, not sure…','Something smells fishy…','Total fib!'];const ss=[...b.querySelectorAll('.sus')];ss.forEach(s=>s.oninput=()=>s.parentNode.querySelector('.verdict').textContent=V[Math.min(4,Math.floor(s.value/20.0001))]);
+  b.querySelectorAll('.rev').forEach(x=>x.onclick=()=>{const lie=+x.dataset.i-1;const max=ss.reduce((m,s,i)=>+s.value>+ss[m].value?i:m,0);const r=b.querySelector('.result');r.hidden=false;r.innerHTML=max===lie?`<h3>Spotted it!</h3><p>You were most suspicious of story ${lie+1} — well done, detective.</p>`:`<h3>Fooled you!</h3><p>You suspected story ${max+1}, but the lie was story ${lie+1}.</p>`});b.querySelector('.again').onclick=re}};
+
+// brief + budget
+W.brief={html:w=>`<div class="bb"><div><h4>${w.a[0]}</h4><div class="die">?</div></div><div><h4>${w.b[0]}</h4><div class="die">?</div></div></div><div class="row"><button class="btn dark sh">Shuffle</button></div>`,
+ bind:(b,w)=>{const d=b.querySelectorAll('.die');b.querySelector('.sh').onclick=()=>{let t=0;const h=setInterval(()=>{d[0].textContent=rnd(w.a[1]);d[1].textContent=rnd(w.b[1]);if(++t>8){clearInterval(h);d.forEach(x=>x.classList.add('set'))}},90)}}};
+
+// checklist notepads
+W.check={html:w=>`<div class="pads">${w.lists.map((L,li)=>`<div class="pad"><h4>${L[0]}</h4>${L[1].map((it,k)=>`<label class="ck"><input type="checkbox"><span><b>${it[0]}</b>${it[1]?`<small>${it[1]}</small>`:''}${it[2]?`<button class="howb" type="button">How to use it ›</button><em hidden>${it[2]}</em>`:''}</span></label>`).join('')}</div>`).join('')}</div><p class="score cnt">Nothing ticked yet</p><button class="link clr">Clear my list</button>`,
+ bind:(b)=>{const upd=()=>{const t=[...b.querySelectorAll('.ck input:checked')].map(i=>i.parentNode.querySelector('b').textContent);b.querySelector('.cnt').textContent=t.length?`Your list (${t.length}): ${t.join(', ')}`:'Nothing ticked yet'};b.querySelectorAll('.ck input').forEach(i=>i.onchange=upd);b.querySelectorAll('.howb').forEach(h=>h.onclick=e=>{e.preventDefault();const em=h.nextElementSibling;em.hidden=!em.hidden});b.querySelector('.clr').onclick=()=>{b.querySelectorAll('.ck input').forEach(i=>i.checked=false);upd()}}};
+
+// trolley
+W.trolley={html:w=>`<div class="trol"><span class="cart">🛒</span><div class="tin"><em>Your trolley is empty</em></div><small class="tc2">0 of ${w.max}</small></div><div class="chips pickable">${w.items.map(t=>`<button class="chip">${t}</button>`).join('')}</div>`,
+ bind:(b,w)=>{const sel=[];const tin=b.querySelector('.tin');const draw=()=>{tin.innerHTML=sel.length?sel.map(t=>`<button class="chip in">${t} ✕</button>`).join(''):'<em>Your trolley is empty</em>';b.querySelector('.tc2').textContent=`${sel.length} of ${w.max}`;b.querySelectorAll('.pickable .chip').forEach(c=>c.classList.toggle('used',sel.includes(c.textContent)));tin.querySelectorAll('.in').forEach((c,i)=>c.onclick=()=>{sel.splice(i,1);draw()})};
+  b.querySelectorAll('.pickable .chip').forEach(c=>c.onclick=()=>{const t=c.textContent;if(sel.includes(t))return;if(sel.length>=w.max){toast('Your trolley is full! Take something out first.');return}sel.push(t);draw()})}};
+
+// shop window
+W.shop={html:w=>`<div class="shopw"><div class="awn"><b>The Winter Market</b></div><div class="sgrid">${w.items.map((it,i)=>`<button class="si" data-i="${i}">${it[3]?`<em class="tag">${it[3]}</em>`:''}<span class="ic">${it[0]}</span><b>${it[1]}</b><span class="price">${it[2].toLocaleString('ru-RU')} ₽</span></button>`).join('')}</div></div><div class="bag"><span>🛍️</span><div class="bagt"><b>Your bag is empty</b><small>Tap an item again to put it back.</small></div></div>`,
+ bind:(b,w)=>{const sel=new Set();b.querySelectorAll('.si').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);x.classList.toggle('sel',sel.has(i));const tot=[...sel].reduce((s,k)=>s+w.items[k][2],0);b.querySelector('.bagt').innerHTML=sel.size?`<b>In your bag: ${[...sel].map(k=>w.items[k][1].toLowerCase()).join(', ')}</b><small>Total: ${tot.toLocaleString('ru-RU')} ₽ — good luck with the committee!</small>`:'<b>Your bag is empty</b><small>Tap an item again to put it back.</small>'})}};
+
+// presents under the tree
+W.presents={html:w=>{const cols=[['#b5302d','#e8c27a'],['#1f6b45','#f6ecd6'],['#e8c27a','#b5302d'],['#6d4fb0','#e8c27a'],['#2f6a86','#f6ecd6']];return `<div class="tree-top">${treeSvgSmall()}</div><div class="gifts">${w.items.map((g,i)=>{const[c,r]=cols[i%5];return `<button class="gift" data-i="${i}"><span class="box" style="--c:${c};--r:${r}"></span><span class="tag2">To: ${g[0]}</span></button>`}).join('')}</div><div class="news" hidden aria-live="polite"></div><p class="hint">Tap a present to unwrap it</p>`},
+ bind:(b,w)=>b.querySelectorAll('.gift').forEach(g=>g.onclick=()=>{g.classList.add('open');const n=b.querySelector('.news');n.hidden=false;n.innerHTML=`<small>BREAKING NEWS · for ${w.items[g.dataset.i][0]}</small><h3>${w.items[g.dataset.i][1]}</h3>`})};
+function treeSvgSmall(){return `<svg viewBox="-60 -10 120 140" width="120" aria-hidden="true">${treeSvg(0,0,1).replace(/<rect x="-22"[^>]*>/,'')}</svg>`}
+
+// freeze plans + emoji slot machine
+W.freeze={html:w=>`<div class="pg">${dots(0,3,'on ice')}</div><div class="plans">${w.plans.map((p,i)=>`<button class="plan" data-i="${i}">${p}<small></small></button>`).join('')}</div><div class="decision" hidden></div><div class="slotw" hidden><p class="lead"><b>Now find an excuse for each frozen plan.</b> Choose a plan and pull the lever.</p><div class="fz"></div><div class="slot"><small>ICE-CUBE EXCUSES</small><div class="reels"><span>🧊</span><span>🧊</span><span>🧊</span></div></div><div class="row"><button class="btn lever">Pull the lever</button></div><p class="hint exc"></p></div><button class="link again">Start again</button>`,
+ bind:(b,w,re)=>{const on=new Set();let cur=null;const upd=()=>{b.querySelectorAll('.plan').forEach(p=>{const f=on.has(+p.dataset.i);p.classList.toggle('iced',f);p.querySelector('small').textContent=f?'ON ICE':''});b.querySelector('.pg').innerHTML=dots(on.size,3,'on ice');const d=b.querySelector('.decision'),s=b.querySelector('.slotw');
+  if(on.size===3){const fr=[...on].map(i=>w.plans[i].toLowerCase()),go=w.plans.filter((p,i)=>!on.has(i)).map(p=>p.toLowerCase());d.hidden=false;d.innerHTML=`<h3>Your decision</h3><p>We're putting <b>${fr.slice(0,2).join(', ')} and ${fr[2]}</b> on ice until after the holidays.</p><p>Still going ahead: <b class="g">${go.slice(0,2).join(', ')} and ${go[2]}</b>.</p>`;s.hidden=false;const fz=b.querySelector('.fz');fz.innerHTML=[...on].map(i=>`<button class="frz" data-i="${i}">🧊 ${w.plans[i]}</button>`).join('');fz.querySelectorAll('.frz').forEach(x=>x.onclick=()=>{cur=+x.dataset.i;fz.querySelectorAll('.frz').forEach(y=>y.classList.toggle('sel',y===x))})}else{d.hidden=true;s.hidden=true}};
+  b.querySelectorAll('.plan').forEach(p=>p.onclick=()=>{const i=+p.dataset.i;if(on.has(i))on.delete(i);else if(on.size<3)on.add(i);else{toast('Only three plans can go on ice — defrost one first.');return}upd()});
+  b.querySelector('.lever').onclick=()=>{if(cur===null){toast('Choose a frozen plan first.');return}const rs=b.querySelectorAll('.reels span');let t=0;const h=setInterval(()=>{rs.forEach(r=>r.textContent=rnd(w.emo));if(++t>10){clearInterval(h);b.querySelector('.exc').innerHTML=`Explain why <b>${w.plans[cur].toLowerCase()}</b> is on ice using these three emoji!`}},80)};
+  b.querySelector('.again').onclick=re}};
+
+// survival
+W.survive={html:w=>`<div class="surv"><div class="therm"><div class="tube"><i class="merc"></i></div><b class="pct">100%</b><small>body heat</small></div><div class="sbody"><div class="bp"><small>YOUR BACKPACK</small><div class="slots">${Array.from({length:5},()=>`<span class="slotb"></span>`).join('')}</div></div><div class="sitems">${w.items.map((it,i)=>`<button class="sit" data-i="${i}"><span>${it[0]}</span>${it[1]}</button>`).join('')}</div><div class="log" hidden></div></div></div><div class="row"><button class="btn night" disabled>Start the night (0/5)</button></div><button class="link again">Pack again</button>`,
+ bind:(b,w,re)=>{const sel=[];const nb=b.querySelector('.night');const draw=()=>{b.querySelectorAll('.slotb').forEach((s,k)=>s.textContent=sel[k]!==undefined?w.items[sel[k]][0]:'');b.querySelectorAll('.sit').forEach(x=>x.classList.toggle('sel',sel.includes(+x.dataset.i)));nb.disabled=sel.length<5;nb.textContent=`Start the night (${sel.length}/5)`};
+  b.querySelectorAll('.sit').forEach(x=>x.onclick=()=>{if(nb.dataset.run)return;const i=+x.dataset.i,k=sel.indexOf(i);if(k>-1)sel.splice(k,1);else if(sel.length<5)sel.push(i);else{toast('Your backpack is full — take something out first.');return}draw()});
+  nb.onclick=()=>{nb.dataset.run=1;nb.disabled=true;const score=sel.reduce((s,i)=>s+w.items[i][2],0);const loss=Math.max(1.5,9-score*.55);let heat=100,h=18;const log=b.querySelector('.log');log.hidden=false;log.innerHTML='';const merc=b.querySelector('.merc'),pct=b.querySelector('.pct');
+   const ev={20:'The wind picks up and snow starts to fall sideways.',23:'It\'s pitch dark. The temperature drops to −18°C.',2:'The coldest hour of the night. Everything creaks.',5:'The sky starts to turn grey. Hang on!'};
+   const t=setInterval(()=>{heat=Math.max(0,heat-loss);h=(h+1)%24;merc.style.height=heat+'%';pct.textContent=Math.round(heat)+'%';if(ev[h])log.insertAdjacentHTML('beforeend',`<p><b>${String(h).padStart(2,'0')}:00</b> ${ev[h]}</p>`);
+    if(h===6){clearInterval(t);const best=sel.map(i=>w.items[i]).sort((a,c)=>c[2]-a[2]);const useless=sel.map(i=>w.items[i]).filter(x=>x[2]===0);log.insertAdjacentHTML('beforeend',`<div class="verd"><h3>${heat>=60?'You made it — cold but cheerful!':heat>=30?'You survived, but you were frozen stiff by dawn.':'Frozen stiff! The rescue team found you shaped like an ice sculpture.'}</h3><p>Your most useful item: <b>${best[0][1]}</b>.${useless.length?` Not much help: <b>${useless.map(x=>x[1]).join(', ')}</b>.`:''}</p></div>`)}},380)};
+  draw();b.querySelector('.again').onclick=re}};
+
+// prescription
+W.rx={html:w=>`<div class="file"><small>PATIENT FILE</small><p><b>Patient:</b> ${w.patient}</p><p><b>Symptoms:</b> ${w.file}</p></div><p class="lead">Build ${w.patient}'s prescription in three steps.</p>
+ <h4 class="step"><i>1</i> Pick three cures <span class="c1">0 of 3</span></h4><div class="chips cures">${w.cures.map(c=>`<button class="chip">${c}</button>`).join('')}</div>
+ <div class="s2" hidden><h4 class="step"><i>2</i> Choose a dose for each</h4><div class="doses"></div></div>
+ <div class="s3" hidden><h4 class="step"><i>3</i> Add one side effect</h4><div class="chips sides">${w.side.map(c=>`<button class="chip">${c}</button>`).join('')}</div></div>
+ <div class="row left"><button class="btn dark wr" disabled>Write the prescription</button><button class="link again">Start again</button></div><div class="rxp" hidden></div>`,
+ bind:(b,w,re)=>{const cur=[];let side=null;const s2=b.querySelector('.s2'),s3=b.querySelector('.s3'),wr=b.querySelector('.wr');
+  const chk=()=>{const ds=[...b.querySelectorAll('.doses select')];wr.disabled=!(cur.length===3&&ds.every(d=>d.value)&&side)};
+  b.querySelectorAll('.cures .chip').forEach(c=>c.onclick=()=>{const t=c.textContent,k=cur.indexOf(t);if(k>-1)cur.splice(k,1);else if(cur.length<3)cur.push(t);else{toast('Three cures is the maximum dose!');return}b.querySelectorAll('.cures .chip').forEach(x=>x.classList.toggle('sel',cur.includes(x.textContent)));b.querySelector('.c1').textContent=`${cur.length} of 3`;
+   s2.hidden=cur.length<3;s3.hidden=cur.length<3;b.querySelector('.doses').innerHTML=cur.map(t=>`<label class="dose"><span>${t}</span><select><option value="">choose…</option>${w.doses.map(d=>`<option>${d}</option>`).join('')}</select></label>`).join('');b.querySelectorAll('.doses select').forEach(s=>s.onchange=chk);chk()});
+  b.querySelectorAll('.sides .chip').forEach(c=>c.onclick=()=>{side=c.textContent;b.querySelectorAll('.sides .chip').forEach(x=>x.classList.toggle('sel',x===c));chk()});
+  wr.onclick=()=>{const ds=[...b.querySelectorAll('.doses select')].map(s=>s.value);const p=b.querySelector('.rxp');p.hidden=false;p.innerHTML=`<div class="rxh"><b>℞</b><div><h3>Dr December's Winter Clinic</h3><small>Patient: ${w.patient} · Diagnosis: the winter blues</small></div></div><ol>${cur.map((c,i)=>`<li><b>${c[0].toUpperCase()+c.slice(1)}</b> — ${ds[i]}</li>`).join('')}</ol><p><b>Possible side effect:</b> ${side}.</p><p class="sig">Signed, <i>Dr December</i></p>`};
+  b.querySelector('.again').onclick=re}};
+
+// food coma calculator
+W.coma={html:w=>`<div class="menu">${w.items.map((it,i)=>`<button class="si mi" data-i="${i}"><span class="ic">${it[0]}</span><b>${it[1]}</b></button>`).join('')}</div><div class="meter"><div class="bar"><i></i></div><div class="verdict">${w.v[0]}</div></div>`,
+ bind:(b,w)=>{const sel=new Set();const max=18;b.querySelectorAll('.mi').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);x.classList.toggle('sel',sel.has(i));const s=[...sel].reduce((a,k)=>a+w.items[k][2],0),p=Math.min(100,s/max*100);b.querySelector('.bar i').style.width=p+'%';b.querySelector('.verdict').textContent=w.v[Math.min(4,Math.floor(p/20.0001))]})}};
+
+function card(w,red,k){return `<section class="card ${red?'red':''}" data-w="${k}"><div><h2>${w.title}</h2>${w.intro?`<p class="lead">${w.intro}</p>`:''}<div class="wb">${W[w.type].html(w)}</div></div></section>`}
+function mount(box,w){const wb=box.querySelector('.wb');const re=()=>{wb.innerHTML=W[w.type].html(w);W[w.type].bind(wb,w,re)};W[w.type].bind(wb,w,re)}
+
+function taskCard(d){const t=mode==='class'?d.cls:d.home;return `<section class="card"><div><h2>${d.after?'Your turn to talk':'Your task'}</h2><p class="lead">Choose one: where are you doing this task?</p>
+ <div class="modes" role="radiogroup"><button class="mode ${mode==='class'?'on':''}" data-m="class" role="radio" aria-checked="${mode==='class'}"><b><i></i>In class</b><small>with a partner</small></button><button class="mode ${mode==='home'?'on':''}" data-m="home" role="radio" aria-checked="${mode==='home'}"><b><i></i>At home</b><small>on your own</small></button></div>
+ <p class="task">${t}</p>${d.qs?`<ul class="qs">${d.qs.map(q=>`<li>${q}</li>`).join('')}</ul>`:''}</div></section>`}
+function bindModes(d){app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.m;store.set('adv-mode',mode);app.querySelectorAll('.mode').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});app.querySelector('.task').innerHTML=mode==='class'?d.cls:d.home})}
+
+function hero(n,title,mean,also,sc,img){return `<section class="dhero"><div class="arch"><div class="frame"><div class="inner">${img?`<img src="${img}" alt="">`:scene(sc,n)}</div></div><div class="ledge"></div><div class="badge"><small>DAY</small><b>${String(n).padStart(2,'0')}</b></div></div>
+ <div class="dtitle"><h1>${title}</h1>${mean?`<h3>Meaning</h3><p>${mean}</p>`:''}${also?`<p class="also">also: <i>${also}</i></p>`:''}</div></section>`}
+
+function day(n){
+ if(n===25)return revision();
+ const d=D[n-1];
+ const wid=d.w.map((w,k)=>card(w,!w.green,k)).join('');
+ app.innerHTML=top(true)+hero(n,d.t,d.mean,d.also,d.sc,d.img)+`
+ <section class="sec"><h2>Example${d.ex2?'s':''}</h2><p class="ex">${d.ex}</p>${d.ex2?`<p class="ex">${d.ex2}</p>`:''}</section>
+ <section class="sec"><h2>How natives use it</h2><p>${d.nat}</p></section>
+ <section class="card"><div class="fact"><div class="ico" aria-hidden="true">🍪</div><div><h2 style="margin-bottom:8px">Fun fact</h2><p style="margin:0;font-size:18px">${d.fact}</p></div></div></section>
+ ${d.after?wid+taskCard(d):taskCard(d)+wid}
+ <section class="card"><div><h2>Useful phrases</h2><div class="phr"><div><h4>${d.ph[0]}</h4>${d.ph[1].map(p=>`<p>${p}</p>`).join('')}</div><div><h4>${d.ph[2]}</h4>${d.ph[3].map(p=>`<p>${p}</p>`).join('')}</div></div></div></section>
+ <div class="tomorrow"><h3>See you tomorrow</h3><p>Day ${n+1} is waiting behind the next window.</p></div>${nav(n)}`;
+ d.w.forEach((w,k)=>mount(app.querySelector(`[data-w="${k}"]`),w));
+ bindModes(d);bindNav(n);
+}
+function nav(n){return `<div class="nav"><button class="back" data-go="${n-1}" ${n<=1?'disabled':''}>‹ Day ${Math.max(1,n-1)}</button><a class="back" href="#">Calendar</a><button class="back" data-go="${n+1}" ${n>=25?'disabled':''}>Day ${Math.min(25,n+1)} ›</button></div>`}
+function bindNav(n){app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=+b.dataset.go;if(isOpen(g))location.hash='day-'+g;else toast(`Patience! Day ${g} opens on ${g} December.`)})}
+
+function revision(){
+ const qs=shuffle(D).map(d=>{const o=shuffle([d,...shuffle(D.filter(x=>x!==d)).slice(0,3)]);return{q:plain(d.mean).replace(/^./,c=>c.toUpperCase()),o:o.map(x=>x.t),a:o.indexOf(d),why:`Day ${d.n}: <i>${d.t}</i>`}});
+ const quiz={type:"quiz",title:"Which expression is it?",intro:"Read the meaning and choose the expression. 24 questions — no peeking at the calendar!",qs,final:(g,t)=>`${g} / ${t} — `+(g>=22?'Expressions master! They have really stuck.':g>=16?'Great job — just a few to revisit.':g>=10?'Not bad! Open a few days again and try once more.':'Time for a cosy revision session — then try again!')};
+ const flip={type:"flip",title:"All 24 at a glance",intro:"Tap a card to see its meaning. Say an example sentence before you flip!",cards:D.map(d=>[d.t,plain(d.mean)])};
+ const d={cls:"Take the big quiz together: read each meaning aloud and race to name the expression before looking at the options. Then use the flip cards: take turns picking a card and telling a 30-second story with that expression.",home:"Take the big quiz on your own. Write down every expression you got wrong, open its day again and write two new example sentences for each."};
+ app.innerHTML=top(true)+hero(25,BIG.t,'',null,BIG.sc,BIG.img).replace('<div class="dtitle"><h1>the big revision</h1>',`<div class="dtitle"><h1>the big revision</h1><p style="margin-top:30px">${BIG.intro}</p>`)+taskCard(d)+card(quiz,true,0)+card(flip,false,1)+nav(25);
+ mount(app.querySelector('[data-w="0"]'),quiz);mount(app.querySelector('[data-w="1"]'),flip);bindModes(d);bindNav(25);
+}
+
+function route(){
+ const m=location.hash.match(/^#day-(\d+)$/);const n=m?+m[1]:0;
+ if(n>=1&&n<=25&&isOpen(n)){seen.add(n);store.set('adv-seen',[...seen]);day(n);document.title=`Day ${n}: ${n===25?'The Big Revision':plain(D[n-1].t)}`}
+ else{if(n)toast(`Patience! Day ${n} opens on ${n} December.`);calendar();document.title='Winter Idioms Advent'}
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+route();
+}
+
+</script>
+</body>
+</html>
